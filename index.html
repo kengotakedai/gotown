@@ -1,0 +1,1194 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gotown</title>
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#9ed4fb">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="icon" type="image/png" sizes="64x64" href="favicon-64.png">
+<meta name="apple-mobile-web-app-title" content="Gotown">
+<meta name="application-name" content="Gotown">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="claude:search" content="Gotown（ゴータウン）。語のタウン。聞いたIT用語を建物として置く、ひとつの大陸の町の地図。中央の塔のまわりに9つの地区が隣り合い、関係の深い語は地区の中の小さな枠にまとまる。出会った回数で建物が小屋、お店、ビルと育ち、語が増えると地区が村、町、都市になる。地区ごとにFDEへの道のレッスンとクイズ、苦手の復習がある。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#14205a;--sub:#4b5b7c;--line:#d5e0f2;--navy:#1f2b5c;--blue:#2f6bff}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+html{background:#d8eefc}body{background:linear-gradient(180deg,#9ed4fb 0%,#c3e6fc 50%,#e9f6fd 100%) fixed #d8eefc;color:var(--ink);font:15px/1.7 "Noto Sans JP","Hiragino Sans","Yu Gothic",sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+#map{position:fixed;inset:0;width:100%;height:100%;display:block;background:linear-gradient(180deg,#9ed4fb 0%,#c3e6fc 50%,#e9f6fd 100%);touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+#map.dragging{cursor:grabbing}
+#map.fast [filter]{filter:none}
+#map .hit{fill:transparent;cursor:pointer}#map .ht:focus{outline:none}#map .ht:focus-visible{stroke:#ff6a2b;stroke-width:3;fill:rgba(255,106,43,.06)}
+.brand .bi{width:28px;height:28px;border-radius:8px;flex:none;box-shadow:0 2px 6px #1b2a6b22}#map .lb{cursor:pointer}#map.far .nd{display:none}#map text{font-family:"Noto Sans JP","Hiragino Sans",sans-serif}
+.fade{display:none}
+.brand{position:fixed;left:clamp(16px,3.4vw,44px);top:16px;display:flex;align-items:center;gap:10px;font-weight:900;font-size:15px;color:var(--ink)}
+.brand i{width:22px;height:22px;border-radius:7px;background:linear-gradient(135deg,#2f6bff,#7a4cf5);position:relative}
+.brand i:after{content:"";position:absolute;inset:6px;border:2px solid #fff;border-radius:3px;transform:rotate(45deg) scale(.8)}
+.brand small{color:var(--sub);font-weight:500;font-size:12px;border-left:1px solid var(--line);padding-left:10px}
+.top{position:fixed;right:clamp(12px,2vw,28px);top:12px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.pill{border:1.3px solid var(--navy);background:#fff;color:var(--ink);font-weight:700;font-size:12.5px;border-radius:999px;padding:4px 13px;min-height:32px;box-shadow:0 2px 6px rgba(31,43,92,.08)}
+.pill[aria-pressed="true"]{background:var(--navy);color:#fff}
+#panel{position:fixed;left:clamp(16px,3.4vw,44px);top:clamp(64px,12vh,120px);width:min(38vw,500px);max-height:calc(100vh - 140px);overflow:auto;scrollbar-width:thin;padding:18px 22px;background:rgba(255,255,255,.95);border-radius:22px;box-shadow:0 10px 30px rgba(20,40,110,.18);box-sizing:border-box}
+.lab{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:900;letter-spacing:.14em;color:#3b56c9}
+.lab:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--blue);box-shadow:0 0 0 4px rgba(47,107,255,.15)}
+h1{margin:14px 0 14px;font-weight:900;font-size:clamp(30px,3.6vw,52px);line-height:1.18;letter-spacing:.01em}
+h1 span{display:block}
+h1 .g{background:linear-gradient(90deg,#2f6bff 0%,#4d7dff 40%,#7a4cf5 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.desc{margin:0 0 18px;color:var(--sub);max-width:34em}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:9px}
+.cd{display:flex;gap:10px;align-items:center;text-align:left;background:#fff;border:1.3px solid var(--navy);border-radius:14px;padding:8px 12px;min-height:52px;box-shadow:0 3px 10px rgba(31,43,92,.07)}
+.cd:hover{background:#f4f8ff}
+.cd .ic{flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;color:#fff;font-weight:900;font-size:12px}
+.cd b{display:block;font-weight:900;font-size:13.5px;line-height:1.3}.cd small{display:block;color:var(--sub);font-size:11px;line-height:1.35}
+.keys{margin-top:18px;display:flex;flex-wrap:wrap;gap:6px 14px;color:var(--sub);font-size:11.5px;align-items:center}
+kbd{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;border:1px solid #b9c6de;border-bottom-width:2px;border-radius:5px;background:#fff;font:700 11px "Noto Sans JP",sans-serif;color:var(--ink);margin-right:4px}
+.fog{background:#f6f9fe;border:1.3px dashed #9fb0cf;border-radius:14px;padding:12px 14px;color:var(--sub);font-size:13.5px}
+.det{background:#fff;border:1.3px solid var(--navy);border-radius:18px;padding:14px 16px;box-shadow:0 4px 14px rgba(31,43,92,.08)}
+.det h2{margin:0;font-weight:900;font-size:22px}.det h2 em{font-style:normal;font-size:13px;color:var(--sub);margin-left:8px;font-weight:700}
+.det .bld{margin:8px 0;background:linear-gradient(90deg,#eef3ff,#f3efff);border-radius:12px;padding:6px 12px;font-weight:700;font-size:13px;color:#2f3f9a}
+.det p{margin:6px 0;font-size:14px}.det .muted{color:var(--sub);font-size:12.5px}
+.rel{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.rel button{border:1px solid #c9d6ef;background:#f6f9ff;border-radius:999px;padding:3px 12px;font-size:12.5px;font-weight:700;min-height:32px}
+.rel i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+.back{margin-top:10px}
+#tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;display:flex;gap:5px;background:rgba(255,255,255,.88);border:1px solid var(--line);border-radius:999px;padding:4px;box-shadow:0 6px 20px rgba(31,43,92,.1);max-width:calc(100vw - 150px);overflow-x:auto;scrollbar-width:none}
+#tabs button{flex:none;border:0;background:transparent;border-radius:999px;padding:4px 11px;font-size:12px;font-weight:700;color:var(--sub);display:flex;align-items:center;gap:6px;min-height:30px;white-space:nowrap}
+#tabs button i{width:8px;height:8px;border-radius:50%}
+#tabs button[aria-current="true"]{background:var(--navy);color:#fff}
+#tabs button.off{opacity:.62}
+#pg{position:fixed;right:clamp(12px,2vw,28px);bottom:16px;border:1.3px solid var(--navy);background:#fff;border-radius:10px;padding:2px 12px;font:900 13px "Noto Sans JP",sans-serif;letter-spacing:.06em}
+#pg small{color:var(--sub);font-weight:700}
+#toc{position:fixed;inset:0;background:rgba(20,32,90,.18);display:none;place-items:center;z-index:5}
+#toc.on{display:grid}
+#toc .box{background:#fff;border:1.3px solid var(--navy);border-radius:20px;padding:18px 20px;width:min(520px,92vw);max-height:80vh;overflow:auto;box-shadow:0 20px 60px rgba(20,32,90,.25)}
+#toc h3{margin:0 0 10px;font-weight:900}
+#toc ol{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+#toc li button{width:100%;display:flex;gap:10px;align-items:center;text-align:left;border:1px solid var(--line);background:#f8fbff;border-radius:12px;padding:6px 12px;min-height:40px;font-weight:700}
+#toc li button b{font-weight:900;min-width:2.2em;color:#3b56c9}
+#toc li button span{color:var(--sub);font-weight:500;font-size:12.5px;margin-left:auto}
+.float,.holo,.wave,.steam{transform-box:fill-box}
+.float{animation:fl 3.4s ease-in-out infinite}@keyframes fl{50%{transform:translateY(-5px)}}
+.holo{animation:ho 2.6s ease-in-out infinite}@keyframes ho{50%{transform:translateY(-5px);opacity:.75}}
+.steam{animation:st 3s ease-in-out infinite}@keyframes st{50%{transform:translateY(-6px);opacity:.6}}
+.wave{transform-origin:left center;animation:wv 1.6s ease-in-out infinite}@keyframes wv{50%{transform:skewY(8deg) scaleX(.9)}}
+.ring{animation:pu 1.8s ease-out infinite;transform-box:fill-box;transform-origin:center}@keyframes pu{0%{opacity:.9;transform:scale(.85)}100%{opacity:0;transform:scale(1.5)}}
+.sigR{animation:sr 4s steps(1) infinite}.sigG{animation:sg 4s steps(1) infinite}
+@keyframes sr{0%{opacity:1}50%{opacity:.18}}@keyframes sg{0%{opacity:.18}50%{opacity:1}}
+.scan{animation:sc 2.2s ease-in-out infinite}@keyframes sc{50%{opacity:.15}}
+.tw1,.tw2{animation:tw 2.4s ease-in-out infinite}.tw2{animation-delay:-1.2s}@keyframes tw{50%{opacity:.2}}
+.flow{animation:fw 1.8s linear infinite}@keyframes fw{to{stroke-dashoffset:-28}}
+body.still *{animation-play-state:paused!important}
+@media (prefers-reduced-motion:reduce){*{animation-play-state:paused!important}}
+/* phone: the diorama on top, the text under it */
+@media (max-width:760px){
+ body{overflow:auto}
+ #map{position:relative;height:56vh;height:56svh}
+ .fade{display:none}
+ .brand{position:absolute;top:10px;left:12px;font-size:13px}.brand small{display:none}
+ .top{position:absolute;top:8px;right:8px;max-width:60vw}.pill{font-size:11.5px;padding:2px 10px;min-height:30px}
+ .top .wide{display:none}
+ #panel{position:static;width:auto;max-height:none;overflow:visible;padding:16px;margin:10px 10px 92px;border-radius:20px}
+ h1{font-size:28px;margin:10px 0}
+ #tabs{max-width:calc(100vw - 20px);bottom:10px}
+ #pg{display:none}
+ .keys{display:none}
+}
+#ov{position:fixed;inset:0;background:rgba(12,40,80,.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10}
+#ov[hidden]{display:none}
+.pn{background:var(--card);color:var(--ink);width:min(760px,100%);max-height:100%;overflow:auto;border-radius:24px;padding:clamp(18px,3vw,32px);position:relative;outline:none;border:2px solid #bfe3ff}
+.pn .x{position:absolute;top:10px;right:10px;width:44px;height:44px;border:0;background:var(--soft);border-radius:50%;font-size:20px;line-height:1}
+.pn .tag{font-size:13px;color:var(--sub);margin:0 48px 4px 0}
+.pn h2{margin:0 48px 14px 0;font-size:clamp(24px,3.4vw,32px);line-height:1.15;font-weight:900}
+.pts{margin:0 0 16px;padding:0;list-style:none;display:grid;gap:10px}
+.pts li{background:var(--soft);border-radius:14px;padding:12px 14px 12px 40px;position:relative}
+.pts li::before{content:"";position:absolute;left:16px;top:21px;width:10px;height:10px;transform:rotate(45deg);background:var(--cyan)}
+.cw{position:relative;margin:0 0 18px}
+pre{margin:0;background:#0f2340;color:#e4f2ff;border-radius:14px;padding:16px;overflow-x:auto;font:14px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+code{overflow-wrap:anywhere}
+.cp{position:absolute;top:8px;right:8px;border:0;background:#24426b;color:#e4f2ff;border-radius:10px;padding:6px 12px;font-size:13px;min-height:36px}
+.go{border:0;background:var(--blue);color:#fff;border-radius:14px;padding:12px 20px;font-weight:700;min-height:48px}
+.qh{display:flex;gap:10px;align-items:center;margin-bottom:10px}
+.qh .bar{flex:1;margin:0}
+.qh span{font-size:13px;color:var(--sub);flex:none}
+.q{font-size:clamp(19px,2.6vw,23px);font-weight:700;line-height:1.45;margin:4px 0 16px}
+.ch{display:grid;gap:10px}
+.ch button{text-align:left;background:var(--soft);border:2px solid transparent;border-radius:16px;padding:12px 14px;min-height:52px;display:flex;gap:12px;align-items:center;font-size:16px}
+.ch button:hover:not(:disabled){border-color:var(--blue)}
+.ch button i{font-style:normal;flex:none;width:28px;height:28px;border-radius:9px;background:var(--card);display:grid;place-items:center;font-size:14px;font-weight:700}
+.ch button.ok{border-color:var(--ok);background:#e3f6f2}
+.ch button.ng{border-color:var(--bad);background:#fdeaed}
+.ch button:disabled{cursor:default}
+.ex{margin-top:14px;border-radius:16px;padding:14px 16px;background:var(--soft)}
+.ex b{display:block;margin-bottom:2px}
+.ex.ok b{color:var(--ok)}.ex.ng b{color:var(--bad)}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;justify-content:flex-end}
+.sec{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:12px 18px;font-weight:700;min-height:48px}
+.res{text-align:center;padding:10px 0}
+.big{font:900 60px/1 "Noto Sans JP",sans-serif}
+.res .xp{display:inline-block;margin-top:12px;background:var(--blue);color:#fff;border-radius:999px;padding:6px 16px;font-weight:700}
+.cf{position:fixed;top:-12px;width:10px;height:10px;transform:rotate(45deg);z-index:20;pointer-events:none;animation:cf 1.6s cubic-bezier(.3,.6,.6,1) forwards}
+:root{--card:#ffffff;--soft:#eef4ff;--cyan:#2fb8ff;--blue:#2f6bff;--ok:#12a37f;--bad:#e2445c}
+.stats{display:grid;grid-template-columns:repeat(4,auto);gap:6px;margin:14px 0 8px}
+.stats>div{background:#fff;border:1.3px solid var(--navy);border-radius:12px;padding:4px 10px}
+.stats span{display:block;font-size:10.5px;color:var(--sub);font-weight:700}.stats b{font-weight:900;font-size:17px}.stats small{color:var(--sub);font-size:11px;margin-left:2px}
+.stats .lv b{font-size:12.5px}.stats .lv i{display:block;height:5px;background:var(--soft);border-radius:5px;overflow:hidden;margin-top:3px}.stats .lv em{display:block;height:100%;background:linear-gradient(90deg,#2f6bff,#7a4cf5)}
+.rev{margin:2px 0 10px}
+.sub2{margin:16px 0 6px;font-weight:900;font-size:13px;color:var(--navy)}
+.ls{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
+.lc{text-align:left;background:#fff;border:1.3px solid var(--navy);border-radius:14px;padding:8px 12px;display:flex;flex-direction:column;gap:3px;min-height:76px}
+.lc:hover:not(:disabled){background:#f4f8ff}.lc:disabled{opacity:.55;border-style:dashed;cursor:default}
+.lc small{color:var(--sub);font-size:10.5px}.lc b{font-size:13px;line-height:1.35}.lc span{font-size:11px;color:var(--sub)}
+.stars{color:#ffb520;letter-spacing:1px}.stars .off{color:#d4dceb}
+.log{list-style:none;margin:4px 0;padding:0;display:grid;gap:4px}.log li{display:grid;grid-template-columns:3em 1fr;gap:0 8px;font-size:12.5px}
+.log time{font-weight:900;color:#3b56c9}.log small{grid-column:2;color:var(--sub);font-size:11.5px}
+.cands{display:flex;flex-wrap:wrap;gap:5px}.cands span{border:1px dashed #a9b8d6;border-radius:999px;padding:1px 10px;font-size:12px;color:var(--sub)}
+.trail{display:flex;flex-wrap:wrap;gap:5px}.trail button{border:1px solid #c9d6ef;background:#f6f9ff;border-radius:999px;padding:2px 11px;font-size:12px;font-weight:700;min-height:30px}.trail small{color:var(--sub);margin-right:5px;font-weight:500}
+.grow{margin:8px 0;background:linear-gradient(90deg,#fff6e0,#eef3ff);border-radius:12px;padding:6px 12px;font-weight:700;font-size:12.5px;color:#5a4300}
+.rank{display:inline-block;background:var(--navy);color:#fff;border-radius:999px;padding:1px 10px;font-size:11.5px;font-weight:900;margin-left:6px;vertical-align:2px}
+#toast{position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:6;background:#fff;border:1.3px solid var(--navy);border-radius:16px;padding:8px 10px 8px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 10px 30px rgba(31,43,92,.18);font-weight:700;font-size:13px}
+#toast[hidden]{display:none}#toast button{border:0;border-radius:999px;padding:4px 12px;min-height:32px;font-weight:700}#toast .g{background:var(--blue);color:#fff}#toast .n{background:var(--soft)}
+@media (max-width:760px){.stats{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<svg id="map" role="img" aria-label="中央の塔とひとつの大陸に広がる言葉の町"></svg>
+<div class="fade"></div>
+<div class="brand"><img class="bi" src="data:image/png;base64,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" alt="" width="28" height="28">Gotown<small>聞いた言葉の地図</small></div>
+<nav class="top" aria-label="操作">
+<button class="pill" id="prev">‹ 前へ</button><button class="pill" id="next">次へ ›</button><button class="pill" id="tocb">目次</button><button class="pill wide" id="reset">視点を戻す</button><button class="pill" id="tour" aria-pressed="false">自動で巡る</button><button class="pill wide" id="pause" aria-pressed="false">動きを止める</button>
+</nav>
+<section id="panel" aria-live="polite"></section>
+<nav id="tabs" aria-label="地区"></nav>
+<div id="pg"></div>
+<div id="toast" hidden></div>
+<div id="ov" hidden><div class="pn" id="pn" role="dialog" aria-modal="true" tabindex="-1"></div></div>
+<div id="toc" role="dialog" aria-label="目次"><div class="box"><h3>目次</h3><ol id="tocl"></ol></div></div>
+<script>
+{
+
+/* ---------- areas (strata + vertical bands) ---------- */
+const AREAS=[
+ {id:"genba",n:"顧客の現場",k:"layer",sum:"課題を見つけ、伝え、巻き込む。技術の外側にある、FDEをFDEにする力です。",L:[[6,0],[6,2]]},
+ {id:"chino",n:"AI",k:"layer",sum:"LLMとエージェント。考える部分を作り、動かすための仕組みです。",L:[[4,0],[4,1],[4,2],[5,0]]},
+ {id:"tsukuru",n:"アプリ開発",k:"layer",sum:"手を動かして形にする。スクリプトや、見せるための試作品です。",L:[[0,1],[6,1]]},
+ {id:"takuwaeru",n:"データ",k:"layer",sum:"データをためて、整えて、意味づける。数字と知識の置き場です。",L:[[2,0],[2,1],[2,2]]},
+ {id:"tsunagu",n:"ネットワークと連携",k:"layer",sum:"システム同士をつなぐ。HTTPとAPIの世界です。",L:[[1,0],[1,1]]},
+ {id:"dodai",n:"インフラ",k:"layer",sum:"すべての下にある道具と環境。ターミナル、クラウド、書き方の決まりです。",L:[[0,0],[3,0],[3,1]]},
+ {id:"kensho",n:"開発手法と検証",k:"band",sum:"どう進めて、どう確かめるか。作る前に仕様を書く進め方と、できたものを確かめる仕組みです。",L:[[0,2],[5,1]]},
+ {id:"sec",n:"セキュリティ",k:"band",sum:"鍵、権限、安全。大事なものを誰が触れるかを決める仕組みです。",L:[[1,2],[5,2]]},
+ {id:"unyo",n:"運用",k:"band",sum:"作ったものを届けて、見守り、止まらないようにする仕事です。",L:[[3,2],[7,0],[7,1],[7,2]]}
+];
+
+/* ---------- sub-districts: a framed area inside a district. A term joins one with g:"<id>" ---------- */
+const SUBS=[
+ {id:"spec",a:"kensho",n:"仕様駆動"},
+ {id:"test",a:"kensho",n:"テストと検証"},
+ {id:"agent",a:"chino",n:"エージェントの動かし方"}
+];
+
+/* ---------- heard terms (added by Claude from chat) ----------
+   To add a term: append one entry here. That is all; the map places it by itself.
+     {id:"docker",n:"Docker",y:"読み",a:"dodai",g:"<sub id, optional>",d:"説明",log:[["2026-12-13","どこで","何があった"]],c:["次に出会いそうな語"]}
+   a: district id (kensho chino takuwaeru dodai tsunagu tsukuru sec unyo genba)
+   log: one line per encounter. 1 line = 小屋, 2 = お店, 3+ = ビル. Meeting it again = push one more line.
+   District rank: 1-2 terms 村, 3-5 町, 6+ 都市. The tower grows with the total.
+   Optional: a line in R below links two terms (a road appears when they sit in different districts).
+   A new sub-district is one line in SUBS above. */
+const KAITO="X（kaitoさん @cu30rry_ の投稿）";
+const T=[
+ {id:"sdd",n:"SDD",y:"仕様駆動開発",a:"kensho",g:"spec",
+  d:"Spec-Driven Development。コードを書く前に、要件・設計・タスクを仕様書として書き、AIにはその仕様に沿って作らせる進め方です。AIに丸投げすると毎回違うものができる、という問題への答えとして広まりました。",
+  log:[["2026-12-10",KAITO,"開発手法の一覧で見た"]],c:["要件定義","EARS記法","spec-kit","受け入れ条件"]},
+ {id:"codd",n:"CoDD",y:"整合性駆動開発",a:"kensho",g:"spec",
+  d:"Coherence-Driven Development。要件・設計書・コード・テストのつながりを一つの依存グラフにまとめ、どこかを変えたときに古くなりそうな箇所を機械に洗い出させる手法です。yohey-wさんが公開しているPython製のツール codd-dev が実体です。",
+  log:[["2026-12-10",KAITO,"開発手法の一覧で見た"]],c:["依存グラフ","トレーサビリティ","ドキュメントの陳腐化"]},
+ {id:"vsdd",n:"VSDD",y:"検証つき仕様駆動開発",a:"kensho",g:"test",
+  d:"Verified Spec-Driven Development。SDDとTDDに、検証の工程（別のAIによる敵対的レビューなど）を組み合わせ、仕様どおりに作れているかを確かめながら進める手法です。",
+  log:[["2026-12-10",KAITO,"開発手法の一覧で見た"]],c:["形式検証","VDD（検証駆動開発）","プロパティベーステスト"]},
+ {id:"tdd",n:"TDD",y:"テスト駆動開発",a:"kensho",g:"test",
+  d:"Test-Driven Development。先に失敗するテストを書き、それを通す最小のコードを書き、整える（レッド→グリーン→リファクタ）を繰り返します。AIに作らせるときも「正解の基準」を先に渡せるので相性がよい進め方です。",
+  log:[["2026-12-10",KAITO,"開発手法の一覧で見た"]],c:["ユニットテスト","pytest","リファクタリング","テストカバレッジ"]},
+ {id:"advrev",n:"敵対的レビュー",y:"",a:"kensho",g:"test",
+  d:"作った本人（のAI）とは別のAIに、わざと粗探しをする役をさせてレビューさせることです。作り手の思い込みや見落としが見つかりやすくなります。",
+  log:[["2026-12-10",KAITO,"開発手法の一覧で見た"]],c:["レッドチーム","LLM-as-a-judge","マルチエージェント"]},
+ {id:"bdd",n:"BDD",y:"振る舞い駆動開発",a:"kensho",g:"test",
+  d:"Behavior-Driven Development。「〜のとき、〜すると、〜になる」という振る舞いの言葉でテストを書き、業務の人と開発者が同じ文章で確かめられるようにする進め方です。TDDから派生しました。",
+  log:[["2026-12-10",KAITO,"開発手法の一覧で見た"]],c:["Gherkin","Given-When-Then","Cucumber","受け入れテスト"]},
+ {id:"gdd",n:"GDD",y:"Grill Driven Development",a:"kensho",g:"spec",
+  d:"作り始める前に、AIに質問攻め（grill）にしてもらい、要件の抜けや思い込みを洗い出してから仕様を固める進め方です。新しい呼び名で、定まった定義はまだありません。",
+  log:[["2026-12-10",KAITO,"開発手法の一覧で見た"]],c:["grill me（スキル）","要件ヒアリング","ユーザーストーリー"]},
+ {id:"kiro",n:"Kiro",y:"",a:"kensho",g:"spec",
+  d:"AWSが出した、AIエージェントつきの開発環境（IDE）です。依頼を「要件・設計・タスク」の3つの仕様書に分けてから作る、仕様駆動の流れが組み込まれています。",
+  log:[["2026-12-10",KAITO,"開発手法の一覧で見た"]],c:["IDE","VS Code","Amazon Q Developer"]},
+ {id:"ccsdd",n:"cc-sdd",y:"",a:"kensho",g:"spec",
+  d:"Kiroのような仕様駆動の流れを、Claude Codeなどのコーディングエージェントで使えるようにするツールです。コマンドで要件→設計→タスクの順に仕様書を作らせてから実装に入ります。gotalabさんが公開しています。",
+  log:[["2026-12-10",KAITO,"開発手法の一覧で見た"]],c:["スラッシュコマンド","Claude Code","Steering（プロジェクトの記憶）"]},
+ {id:"harness",n:"カスタムハーネス",y:"",a:"chino",g:"agent",
+  d:"ハーネスは、AIモデルを動かす外側の仕組み（道具の呼び出し、指示文、繰り返しの流れ、記憶）のことです。カスタムハーネスは、それを自分の作業に合わせて組み直したもの。Claude Code自体も一つのハーネスです。",
+  log:[["2026-12-10",KAITO,"開発手法の一覧で見た"]],c:["Claude Agent SDK","MCP","フック（hooks）","エージェントループ"]},
+ {id:"planmode",n:"plan mode",y:"プランモード",a:"chino",g:"agent",
+  d:"Claude Codeなどにある、ファイルを書き換えずに調査と計画だけを行うモードです。計画を人が確かめてから実装に入れるので、大きな作業ほど手戻りが減ります。",
+  log:[["2026-12-10",KAITO,"開発手法の一覧で見た"]],c:["Claude Code","TODOリスト","サブエージェント"]},
+ {id:"pstack",n:"pstack",y:"",a:"chino",g:"agent",
+  d:"potetoさんが作った、コーディングエージェント向けのスキル集です。依頼に合わせて作業手順を選び、既存の仕組みを調べる・設計する・複数モデルでレビューする、といったスキルを呼び出します。コードの量より質を重視し、差分を小さく、根本原因を直すといった開発原則をスキルとして持たせています。",
+  log:[["2026-11-23","Zenn","ガイド記事で学び始めた"],["2026-12-04","仕事","TP資料のレビューに使えないか検討した"],["2026-12-10",KAITO,"開発手法の一覧でまた出会った"]],c:["エージェントスキル","SKILL.md","CLAUDE.md","サブエージェント"]},
+ {id:"ontology",n:"オントロジー",y:"",a:"takuwaeru",
+  d:"ある分野の「もの」と「関係」を、決まった型で整理した知識の地図です。たとえば「会社」「取引」「〜を所有する」をきちんと定義します。FDEで知られるPalantirの製品Foundryでも、データを業務の言葉で扱うための中心の仕組みとして使われています。",
+  log:[["2026-12-12","舞浜（夜）","聞いた"]],c:["ナレッジグラフ","RDF","Palantir Foundry","データモデリング","スキーマ"]},
+ {id:"markdown",n:"Markdown",y:"マークダウン",a:"dodai",
+  d:"見出しは #、箇条書きは - のように、記号を少し足すだけで文章の構造を表せる書き方です。名前は「マークアップ（markup）」をもじったもので、markupとの対比という見方は合っています。HTMLのようにタグで囲む重い書き方に対して、読みやすいまま軽く書けるものとして2004年に作られました。AIへの指示書（CLAUDE.md）や仕様書、スキルの多くもMarkdownで書かれています。",
+  log:[["2026-12-13","舞浜（朝）","markupとの対比でmarkdownと呼ぶのか気になった"]],c:["HTML","マークアップ言語","CLAUDE.md","YAML"]}
+];
+
+/* relations: [from, to, kind, note]  read as "from は to の 〜" */
+const KINDS={isa:{w:"一種",o:t=>t+"の一種",i:f=>f+"はこの語の一種",c:0},
+ pre:{w:"前提",o:t=>t+"の前提になる",i:f=>f+"が前提になる",c:2},
+ tool:{w:"道具",o:t=>t+"を形にする道具",i:f=>f+"がこれを形にする道具",c:4},
+ part:{w:"部品",o:t=>t+"の部品",i:f=>f+"を部品に持つ",c:3},
+ near:{w:"近い",o:t=>t+"と近い",i:f=>f+"と近い",c:1}};
+const R=[
+ ["vsdd","sdd","isa","検証を足したSDD"],
+ ["kiro","sdd","tool","SDDを組み込んだ開発環境"],
+ ["ccsdd","sdd","tool","SDDをClaude Codeで回すツール"],
+ ["ccsdd","kiro","near","Kiroの流れを手元のエージェントに持ち込む"],
+ ["gdd","sdd","pre","仕様を書く前に要件を詰める"],
+ ["codd","sdd","near","仕様とコードの整合を保つ点で近い"],
+ ["tdd","vsdd","part","VSDDに組み込まれる"],
+ ["advrev","vsdd","part","VSDDの検証で使う"],
+ ["bdd","tdd","near","TDDから派生した"],
+ ["planmode","harness","part","ハーネスが持つ機能の一つ"],
+ ["pstack","harness","part","ハーネスに足すスキル集"],
+ ["planmode","sdd","near","書く前に計画する点で近い"],
+ ["pstack","advrev","near","複数モデルのレビューを含む"],
+ ["markdown","sdd","pre","仕様書はMarkdownで書く"],
+ ["markdown","pstack","pre","スキルはMarkdownファイルで書く"]
+];
+const S = [
+{n:"開発の基本",h:215,sum:"ターミナル、Git、Python、テスト。どの現場でも最初に使う道具をそろえます。",
+ m:"自分の業務のCSVを1つ選び、Pythonで部門別の合計を出すスクリプトとテストを書いて、Gitにコミットする。",
+ l:[
+ {t:"ターミナルとGit",p:["ターミナルは、文字のコマンドでPCを操作する窓。pwd（今いる場所）、cd（移動）、ls（一覧）から始めます。","Gitは変更の履歴を残す道具。add で選び、commit で記録し、push で共有します。","作業はブランチに分け、プルリクエストで人に見てもらってから main に入れます。"],
+  c:`git switch -c fix/report
+git add .
+git commit -m "集計の端数処理を直す"
+git push -u origin fix/report`,
+  q:[["今いるフォルダの場所を表示するコマンドは？",["pwd","cd","ls","mkdir"],"pwd は print working directory の略。cd は移動、ls は中身の一覧、mkdir はフォルダ作成です。"],
+     ["変更を履歴として記録する操作は？",["git commit","git clone","git pull","git status"],"commit が記録。clone は複製、pull は取り込み、status は状態の確認です。"],
+     ["本番に影響を出さずに新機能を試すとき、最初にやることは？",["新しいブランチを切る","main に直接 push する","リポジトリを複製し直す",".git フォルダを消す"],"ブランチを分ければ、main を壊さずに試せます。"]]},
+ {t:"Pythonで自動化する",p:["FDEの手元の道具の中心はPython。変数、リスト、辞書、関数で大半の処理が書けます。","ファイルやAPIの結果は、キーと値の組（辞書）で扱うことが多いです。","案件ごとに仮想環境（venv）を作り、ライブラリのバージョンを分けます。"],
+  c:`import csv
+
+def total_by(path, key):
+    sums = {}
+    with open(path, encoding="utf-8") as f:
+        for row in csv.DictReader(f):
+            sums[row[key]] = sums.get(row[key], 0) + float(row["amount"])
+    return sums`,
+  q:[["Pythonで「キーと値」の組を持つ型は？",["dict（辞書）","list","tuple","str"],"dict はキーで値を引けます。上のコードの sums も辞書です。"],
+     ["上のコードの sums.get(row[key], 0) の 0 の役割は？",["キーがまだ無いときの初期値","小数点以下を切り捨てる","0行目を飛ばす","エラーを無視する"],"初めて出てきた部門では 0 から足し始めます。"],
+     ["案件ごとにライブラリのバージョンを分ける仕組みは？",["仮想環境（venv）","Gitのブランチ","Excelのシート","PATHを消す"],"venv を案件ごとに作ると、他の案件の更新に巻き込まれません。"]]},
+ {t:"テストと読みやすさ",p:["顧客の現場では、自分がいなくなっても動き続けるコードに価値があります。","関数は小さく、名前で意図を伝えます。","pytest で「この入力ならこの出力」を確かめ、例外は握りつぶさず原因がわかるログを残します。"],
+  c:`def test_total_by(tmp_path):
+    p = tmp_path / "s.csv"
+    p.write_text("dept,amount\\nA,100\\nA,50\\nB,10\\n")
+    assert total_by(p, "dept") == {"A": 150.0, "B": 10.0}`,
+  q:[["テストを書く一番の目的は？",["変更しても壊れていないことを早く確かめる","コードの行数を増やす","実行を速くする","セキュリティ証明書を作る"],"テストがあると、直したときに他を壊していないかすぐわかります。"],
+     ["try: ... except: pass と書く問題は？",["エラーの原因が見えなくなる","実行が遅くなる","文法エラーになる","変数の型が変わる"],"失敗が静かに消えるので、後で原因を追えなくなります。"],
+     ["引き継ぎしやすいコードに一番効くのは？",["意図が伝わる名前と小さな関数","1ファイルにすべてまとめる","全行にコメントを書く","変数名をできるだけ短くする"],"名前と分け方で意図が伝わると、コメントに頼らず読めます。"]]}
+ ]},
+{n:"WebとAPI",h:172,sum:"HTTPのしくみ、REST APIの叩き方、鍵の扱い。顧客のシステムとつなぐ力です。",
+ m:"公開APIを1つ選び、curlで1件取得してから、Pythonで全件取得するスクリプトを書く。キーは環境変数に置く。",
+ l:[
+ {t:"HTTPのしくみ",p:["ブラウザもアプリも「リクエストを送り、レスポンスを受け取る」の繰り返しです。","メソッドは GET（取得）、POST（作成）、PUT・PATCH（更新）、DELETE（削除）。","ステータスは 2xx が成功、4xx が送った側の問題、5xx がサーバー側の問題です。"],
+  q:[["401 Unauthorized が返ってきた。まず疑うのは？",["認証情報（トークン）が無いか誤っている","サーバーが落ちている","URLの綴り違い","通信が速すぎる"],"401 は認証の失敗。URL違いなら 404、サーバー側の問題なら 5xx です。"],
+     ["データを新しく作るときの代表的なメソッドは？",["POST","GET","HEAD","OPTIONS"],"作成は POST、取得は GET です。"],
+     ["503 Service Unavailable の意味に近いのは？",["サーバー側が一時的に応答できない","リクエストの形式が誤り","権限がない","成功した"],"5xx はサーバー側。503 は混雑や保守で一時的に受けられない状態です。"]]},
+ {t:"REST APIを叩く",p:["エンドポイント（URL）、メソッド、パラメータの組で呼びます。返ってくるのはたいていJSON。","件数が多いとページに分かれて返ります（ページング）。","呼びすぎると 429 が返るので、待ってから再試行します。まずは curl で1件だけ手で試してからコードにします。"],
+  c:`import requests, time
+
+def fetch_all(url, token):
+    items, page = [], 1
+    while True:
+        r = requests.get(url, params={"page": page}, timeout=30,
+                         headers={"Authorization": f"Bearer {token}"})
+        if r.status_code == 429:
+            time.sleep(int(r.headers.get("Retry-After", 5)))
+            continue
+        r.raise_for_status()
+        data = r.json()
+        items += data["items"]
+        if not data.get("next"):
+            return items
+        page += 1`,
+  q:[["429 Too Many Requests への正しい対応は？",["少し待ってから再試行する","すぐに何度も送り直す","トークンを作り直す","諦めて空の結果を返す"],"呼びすぎの合図です。Retry-After などに従って待ちます。"],
+     ["1回で全件返らず、次の取得先が付いてくる仕組みは？",["ページング","キャッシュ","リダイレクト","圧縮"],"ページングでは next やページ番号をたどって全件を集めます。"],
+     ["初めてのAPIを触るとき、最初の一歩として良いのは？",["curlなどで1件だけ手で叩いて形を見る","いきなり本番で全件取得を回す","ドキュメントを読まずに推測で書く","顧客にコードを書いてもらう"],"返ってくる形を目で見てから書くと、手戻りが減ります。"]]},
+ {t:"認証と秘密情報",p:["APIキーやトークンは鍵そのもの。コードに直書きせず、環境変数や秘密管理サービスに置きます。","権限は仕事に必要な分だけ与えます（最小権限）。",".env は .gitignore に入れ、漏れたらすぐ無効にして作り直します。"],
+  q:[["APIキーの置き場所として適切なのは？",["環境変数や秘密管理サービス","ソースコードに直接","READMEに記載","チャットに貼る"],"コードや文書に書くと、共有した瞬間に漏れます。"],
+     ["キーを誤って GitHub に push した。最初にやるべきことは？",["そのキーを無効にして作り直す","そのコミットを消せば十分","黙っておく","リポジトリ名を変える"],"履歴やコピーに残るので、消すだけでは足りません。まず無効化です。"],
+     ["「最小権限」の考え方は？",["仕事に必要な権限だけを与える","全員に管理者権限","権限は後で考える","読み書きすべて許可"],"もし漏れても、被害を小さく抑えられます。"]]}
+ ]},
+{n:"データ",h:200,sum:"SQL、データの下ごしらえ、指標と可視化。顧客の数字を正しく扱う力です。",
+ m:"手元のデータで「1行が何を表すか」を説明し、SQLかpandasで集計を1本、グラフを1枚つくる。",
+ l:[
+ {t:"SQLの基本",p:["SELECT 列 FROM 表 WHERE 条件 が基本の形です。","GROUP BY で集計し、JOIN で表をつなぎ、ORDER BY と LIMIT で並べて絞ります。","業務の数字は、まず「1行が何を表すか（粒度）」を確かめます。"],
+  c:`SELECT c.region, SUM(o.amount) AS sales
+FROM orders o
+JOIN customers c ON o.customer_id = c.id
+WHERE o.ordered_at >= '2026-04-01'
+GROUP BY c.region
+ORDER BY sales DESC;`,
+  q:[["地域ごとの合計を出すのに必要な句は？",["GROUP BY","ORDER BY","LIMIT","DISTINCT だけ"],"GROUP BY で地域ごとにまとめてから SUM します。"],
+     ["2つの表を共通のIDでつなぐのは？",["JOIN","UNION","WHERE","HAVING"],"JOIN は横につなぎ、UNION は縦に積みます。"],
+     ["JOIN したら合計が想定の倍になった。よくある原因は？",["結合先に同じキーの行が複数あり、行が増えた","SUM のバグ","日付が文字列だった","インデックスが無い"],"1対多の結合で行が増えると、合計も増えます。粒度を確かめるのはこのためです。"]]},
+ {t:"データの下ごしらえ",p:["実際のデータには、欠損、表記ゆれ（株式会社と(株)）、全角と半角、日付の形式違い、重複があります。","pandas で読み込み、shape、isna、value_counts で様子を見てから整えます。","元データは残し、同じ手順を何度でも再実行できるスクリプトにします。"],
+  c:`import pandas as pd
+
+df = pd.read_csv("vendors.csv")
+df["name"] = (df["name"].str.normalize("NFKC")
+              .str.replace("(株)", "株式会社", regex=False)
+              .str.strip())
+df = df.drop_duplicates(subset=["name", "tax_id"])
+print(df.isna().sum())`,
+  q:[["全角の英数字を半角にそろえるのに役立つ正規化は？",["NFKC","UTF-16","Base64","gzip"],"NFKC は互換文字をそろえる正規化です。"],
+     ["下ごしらえで大事な姿勢は？",["元データを残し、手順をスクリプトで再現できるようにする","Excelで手で直して上書き保存する","欠損のある行は理由を見ずに全部消す","見た目が整えばよい"],"再現できる手順なら、データが更新されても同じ結果が出せます。"],
+     ["列ごとの欠損の数を見る操作は？",["df.isna().sum()","df.head()","df.sort_values()","df.to_csv()"],"isna で欠損を真偽にし、sum で列ごとに数えます。"]]},
+ {t:"指標と可視化",p:["顧客が知りたいのは数字そのものより「何が変わり、次に何をするか」です。","指標は定義（分母、期間、除外条件）を書いて残します。","グラフは1枚に1つの主張。平均だけでなく分布や外れ値も見ます。"],
+  q:[["顧客向けのグラフとして良いのは？",["1枚で1つの主張が伝わる","指標を全部1枚に詰める","3Dの円グラフ","凡例を10色使う"],"見た人が一言で言い直せるグラフが伝わります。"],
+     ["「解約率」を報告するとき、最初にそろえるべきは？",["分母・期間・除外条件の定義","グラフの色","フォント","小数点の桁数"],"定義が違うと、同じ名前でも別の数字になります。"],
+     ["平均値だけで判断すると危ない理由は？",["外れ値に引っ張られることがあるから","計算が遅いから","SQLで出せないから","いつも中央値と同じだから"],"一部の大きな値で平均は大きく動きます。分布も一緒に見ます。"]]}
+ ]},
+{n:"クラウドとインフラ",h:28,sum:"クラウドの地図、Docker、CI/CD。作ったものを顧客の環境で動かす力です。",
+ m:"ステージ1のスクリプトを Dockerfile にまとめ、GitHub Actions でテストが自動で回るようにする。",
+ l:[
+ {t:"クラウドの地図",p:["計算（仮想マシン、コンテナ、サーバーレス関数）、保存（オブジェクトストレージ、DB）、ネットワーク、ID管理（IAM）が基本の4つ。","AWS、Azure、Google Cloud で名前は違っても、役割は同じです。","顧客がどのクラウドで何を許しているかを、最初に聞きます。"],
+  q:[["画像やCSVなどのファイルを安く大量に置くのに向くのは？",["オブジェクトストレージ（S3など）","リレーショナルDB","ロードバランサ","DNS"],"ファイルを置くならオブジェクトストレージが基本です。"],
+     ["「誰が何をしてよいか」を管理するのは？",["IAM","CDN","VPC","CI"],"IAM でユーザーやアプリに権限を与えます。"],
+     ["顧客案件の初日に確認すべきことは？",["使ってよいクラウドと、データを置ける場所のルール","好きなクラウドで勝手に作る","料金は後で見る","自分の個人アカウントで動かす"],"データの置き場所の決まりは、後から変えるのが大変です。"]]},
+ {t:"Dockerでどこでも動かす",p:["コンテナは、アプリと実行環境をひとまとめにした箱です。","Dockerfile に手順を書き、イメージを作り、コンテナとして動かします。","「私のPCでは動く」を減らし、設定は環境変数で外から渡します。"],
+  c:`FROM python:3.12-slim
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install -r requirements.txt
+COPY . .
+CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8080"]`,
+  q:[["コンテナの一番の利点は？",["環境ごと持ち運べて、どこでも同じように動く","必ず速くなる","コードが不要になる","セキュリティ対策が要らなくなる"],"実行環境ごと渡せるので、環境の違いによる不具合が減ります。"],
+     ["Dockerfile で requirements.txt を先にコピーする理由は？",["依存が変わらなければキャッシュが効き、再ビルドが速い","文法上必須","イメージが小さくなる","セキュリティのため"],"コードだけ変えたときは、pip install の段を使い回せます。"],
+     ["APIキーをコンテナに渡す良い方法は？",["実行時に環境変数や秘密管理から渡す","イメージに焼き込む","Dockerfile に直書きする","イメージ名に含める"],"イメージに入れると、イメージを渡した相手全員に鍵が渡ります。"]]},
+ {t:"CI/CDと自動化",p:["CI は、push のたびにテストとチェックを自動で回すこと。CD は、通ったものを自動で出すことです。","GitHub Actions なら手順を YAML に書きます。","手作業の手順は事故のもと。インフラもコードで管理します（IaC、例えば Terraform）。"],
+  c:`on: [push]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r requirements.txt
+      - run: pytest`,
+  q:[["CI の役割は？",["変更のたびに自動でテストし、壊れを早く見つける","顧客に請求書を送る","本番DBを手で直す","コードを暗号化する"],"壊れたらすぐ気づけるので、直すのも早くなります。"],
+     ["インフラの設定をコードで管理する考え方は？",["IaC","SaaS","RPA","OCR"],"Infrastructure as Code。同じ環境を何度でも作れます。"],
+     ["本番への反映を毎回手作業でやるリスクは？",["手順漏れや属人化で事故が起きやすい","速すぎる","ログが多すぎる","特にない"],"自動化すると、手順が記録として残ります。"]]}
+ ]},
+{n:"LLM活用",h:228,sum:"プロンプト設計、ツール呼び出しとRAG、コストと速度。FDEの今の主戦場です。",
+ m:"請求書や契約書のテキストから項目をJSONで抜き出すプロンプトを作り、10件で正答率を測る。",
+ l:[
+ {t:"プロンプト設計",p:["役割、目的、入力、出力の形式、制約をはっきり書きます。","入出力の例をいくつか見せると安定します（few-shot）。","後続の処理で使うなら JSON など決まった形で返させ、わからない項目は「わからない」と言わせます。"],
+  c:`system: あなたは経理の照合担当です。
+user: 次の請求書テキストから vendor, date(YYYY-MM-DD), total(数値) を
+      JSON だけで返してください。読み取れない項目は null にしてください。
+<invoice> ... </invoice>`,
+  q:[["LLMの出力を後続のプログラムで使うとき、良い指示は？",["JSONなど決まった形式で返させる","自由に書かせる","できるだけ長く書かせる","毎回形式を変えさせる"],"形が決まっていれば、プログラムで確実に読めます。"],
+     ["読み取れない項目への指示として良いのは？",["null や「不明」と明示させる","それらしい値で埋めさせる","空気を読ませる","何も指示しない"],"埋めさせると、もっともらしい誤り（ハルシネーション）が混ざります。"],
+     ["入出力の例をいくつか見せる手法は？",["few-shot","ファインチューニング","RAG","蒸留"],"プロンプトの中に例を並べるだけでできます。"]]},
+ {t:"ツール呼び出しとRAG",p:["ツール呼び出しでは、LLMが「この関数をこの引数で」と返し、あなたのアプリが実行して結果を返します。","RAGは、質問に関係する社内文書を検索して文脈に入れ、それをもとに答えさせる方法です。","分け方、検索の質が答えの質を決めます。出典も一緒に示させます。"],
+  q:[["社内規程に沿って答えるチャットで、最新の規程を反映させる代表的な方法は？",["RAGで規程を検索して文脈に入れる","モデルを毎日再学習する","規程は無視する","ユーザーに規程を暗記してもらう"],"文書を更新すれば、検索結果も新しくなります。"],
+     ["ツール呼び出しで、実際に関数を実行するのは？",["あなたのアプリ側","LLMの内部","ユーザーのブラウザが勝手に","クラウド事業者の担当者"],"LLMは呼び出しの依頼を返すだけ。実行と権限の管理はアプリ側です。"],
+     ["RAGの回答が的外れ。まず確かめるべきは？",["検索で正しい文書の断片が取れているか","温度を最大にする","モデル名だけ変える","文字の色"],"材料が間違っていれば、どんなモデルでも正しく答えられません。"]]},
+ {t:"コストと速度",p:["料金はトークン数（入力と出力）でほぼ決まります。","簡単な分類は小さく速いモデル、難しい推論は大きいモデル、と使い分けます。","キャッシュ、まとめて処理、少しずつ表示（ストリーミング）で費用と待ち時間を抑えます。まず小さく測ってから見積もります。"],
+  q:[["LLM APIの料金を主に決めるのは？",["入力と出力のトークン数","URLの長さ","時間帯","ユーザー数だけ"],"長い文書を毎回送ると、入力トークンが膨らみます。"],
+     ["大量の簡単な分類タスクに向く選び方は？",["小さく速いモデルで精度を確かめてから使う","いつも最大のモデルを使う","全部人手でやる","LLMは使わない"],"精度が足りるなら、小さいモデルは安く速く回せます。"],
+     ["応答を少しずつ表示して、待ち時間の体感を減らす方法は？",["ストリーミング","バッチ処理","シャーディング","ミラーリング"],"最初の文字が早く出るので、待たされる感じが減ります。"]]}
+ ]},
+{n:"エージェントと評価",h:262,sum:"エージェントの設計、評価（evals）、安全とガバナンス。任せられる仕組みにする力です。",
+ m:"ステージ5の評価セットを20件に増やし、プロンプト2案を点数で比べる。",
+ l:[
+ {t:"エージェントの設計",p:["エージェントは、LLMがツールを選び、結果を見て次の手を決める繰り返しです。","ツールは少なく、名前と説明をはっきり書きます。","止める条件（最大回数）と、取り消せない操作の前の人の承認を入れます。手順が決まっている処理は、普通のワークフローで組むほうが堅いです。"],
+  q:[["エージェントに必ず入れたい安全装置は？",["繰り返しの上限と、取り消せない操作の前の人の承認","無制限の試行","全ツールに管理者権限","ログを残さない"],"暴走や取り返しのつかない操作を防ぎます。"],
+     ["ツール定義で精度を上げるコツは？",["名前・説明・引数を具体的に書く","ツールを100個並べる","説明を空にする","似た名前のツールを増やす"],"LLMは説明を読んでツールを選びます。"],
+     ["一本道で手順が決まっている処理は？",["固定の手順（ワークフロー）で組むほうが堅い","必ずエージェントにする","人手だけでやる","毎回LLMに考えさせる"],"考える余地がない所まで任せると、ぶれと費用が増えるだけです。"]]},
+ {t:"評価（evals）",p:["「なんとなく良い」を数字にします。代表的な入力と期待する結果を集めたテストセットを作ります。","採点は、正解との一致、ルールでの判定、LLMを採点役にする方法があります。","プロンプトやモデルを変えるたびに回して比べ、正解は業務を知る顧客の担当者と一緒に作ります。"],
+  q:[["プロンプトの改善が本当に効いたか確かめるには？",["同じ評価セットで前後の点数を比べる","1回試して良さそうなら採用","文字数を数える","担当者の気分で決める"],"同じ物差しで比べないと、偶然の当たり外れと区別できません。"],
+     ["評価セットの正解づくりで大事なのは？",["業務をよく知る顧客側の担当者と一緒に作る","エンジニアだけで推測する","LLMに全部任せる","作らない"],"何が正しいかを決めるのは、業務の当事者です。"],
+     ["自由記述の回答を大量に採点する方法として使われるのは？",["基準を渡してLLMに採点させ、一部を人が確かめる","全部を目で見る","文字数で採点する","採点しない"],"LLMの採点も、人の採点とずれていないか抜き取りで確かめます。"]]},
+ {t:"安全とガバナンス",p:["プロンプトインジェクションは、読み込んだ文書やメールに紛れた「指示」にモデルが従ってしまう攻撃です。","外部から来た文章はデータとして扱い、エージェントの権限を絞ります。","個人情報や機密は、送ってよい先と保存場所を確かめ、誰が何をしたかをログで追えるようにします。"],
+  q:[["プロンプトインジェクションの説明として正しいのは？",["読み込んだ外部の文章に紛れた指示に、モデルが従ってしまう","プロンプトが長すぎる","APIが遅い","文字化け"],"メールやWebページを読ませるときに特に起きやすい攻撃です。"],
+     ["被害を小さくする設計は？",["エージェントの権限を必要最小限にする","全権限を与えて監視する","外部文書の指示を優先する","ログを消す"],"もし乗っ取られても、できることが少なければ被害も小さくなります。"],
+     ["顧客データをLLMに送る前に確認すべきことは？",["契約や規程上送ってよいか、保存や学習への利用の扱い","何も確認しない","送ってから聞く","個人のアカウントで試す"],"データの扱いは信頼そのもの。先に確認します。"]]}
+ ]},
+{n:"顧客の現場",h:350,sum:"課題を見つけ、小さく作って見せ、伝えて巻き込む。FDEをFDEにする力です。",
+ m:"同僚の業務を30分横で見せてもらい、困りごと3つと成功指標を1枚にまとめる。",
+ l:[
+ {t:"課題を見つける",p:["FDEの仕事は、頼まれた機能ではなく、顧客が得たい成果から始まります。","現場で作業を見せてもらい、今のやり方、かかる時間、ミスの数を聞きます。","「なぜ」を重ねて本当の困りごとへ。成功の指標を先に合意します。"],
+  q:[["顧客から「チャットボットが欲しい」と言われた。最初にすべきことは？",["何を解決したいか、今の業務と困りごとを聞く","すぐ作り始める","断る","一番高いモデルで見積もる"],"チャットボットは手段。解きたい課題が別の形で解けることもあります。"],
+     ["成功指標を最初に合意する理由は？",["あとで「できた・できない」を客観的に判断できる","契約書が厚くなる","必ず開発が速くなる","特にない"],"ゴールが共有されていれば、途中の判断もぶれません。"],
+     ["業務の理解に一番効くのは？",["実際の作業を横で見せてもらう","仕様書だけ読む","想像で設計する","経営者にだけ聞く"],"書かれていない例外や工夫は、現場でしか見えません。"]]},
+ {t:"小さく作って見せる",p:["2週間ほどで動くもの（MVP）を見せ、反応を見て直します。","許された範囲で、本物のデータで試します。","「今回やらないこと」を書いて範囲を区切り、デモは顧客の言葉と業務の流れで見せます。"],
+  q:[["要件が曖昧なまま半年作り込むより良い進め方は？",["小さく動くものを早く見せ、反応を見て直す","完璧になるまで見せない","要件が固まるまで何もしない","全機能を一度に作る"],"見て初めて出てくる要望が、たいてい一番大事です。"],
+     ["範囲の管理に効くのは？",["「今回やらないこと」を書いて合意する","頼まれたら全部追加する","口頭だけで決める","黙って延期する"],"やらないことが見えると、追加の相談も建設的になります。"],
+     ["デモで伝わりやすいのは？",["顧客の実際の業務の流れとデータに沿って見せる","技術用語の解説から始める","コードを全部見せる","機能一覧を読み上げる"],"「明日からの自分の仕事がこう変わる」が見えると伝わります。"]]},
+ {t:"伝える・巻き込む",p:["技術を相手の言葉に訳します。経営には効果と費用、現場には手間とミス、IT部門にはセキュリティと運用。","悪い知らせほど早く、代案と一緒に伝えます。","決めてほしいことは、選択肢とおすすめを添えて。現場で見つけた製品の不足を社内の製品チームに返すのもFDEの役目です。"],
+  q:[["遅れが見えてきた。良い伝え方は？",["早めに、事実と影響と代案をセットで伝える","直前まで黙って挽回を狙う","他チームのせいにする","長いメールに埋もれさせる"],"早く知らせるほど、相手が取れる手が増えます。"],
+     ["経営層への説明で響きやすいのは？",["効果（時間・費用・リスク）と、判断してほしいこと","使ったライブラリの一覧","コードの行数","モデルのパラメータ数"],"相手が決めるのに必要な材料だけを渡します。"],
+     ["現場で見つけた製品の不足を、製品チームへ伝える意味は？",["製品が良くなり、次の顧客の導入も楽になる","意味はない","顧客に内緒にするため","自分の評価が下がる"],"FDEは現場と製品をつなぐ窓口でもあります。"]]}
+ ]},
+{n:"本番に届ける",h:45,sum:"リリース、監視と運用、引き継ぎと定着。顧客が使い続けられる状態にする力です。",
+ m:"ステージ5〜7の成果を小さなツールにして同僚に使ってもらい、使う前と後の作業時間を測って報告する。",
+ l:[
+ {t:"デプロイとリリース",p:["本番の前に、検証用の環境で確かめます。","一部の利用者から段階的に出します（フィーチャーフラグ）。","問題が出たときの戻し方（ロールバック）を先に決め、何が変わるかを利用者に伝えます。"],
+  q:[["リリースの前に必ず決めておくのは？",["問題が出たときの戻し方","打ち上げのお店","次の案件","ロゴの色"],"戻し方が決まっていれば、問題が出ても落ち着いて対応できます。"],
+     ["新機能を一部の利用者だけに出す仕組みは？",["フィーチャーフラグ","ガベージコレクション","正規化","ハッシュ"],"設定だけで出す相手を切り替えられます。"],
+     ["検証環境で確かめる理由は？",["本番の利用者に影響を出さずに問題を見つけるため","本番が遅いから","必ず無料だから","決まりだから意味はない"],"本番と同じ条件に近い場所で、先に失敗しておきます。"]]},
+ {t:"監視と運用",p:["ログ、メトリクス、アラートで状態を見ます。","LLMアプリでは入出力、遅延、エラー率、費用、利用者の評価も記録します（個人情報に配慮して）。","障害時は、影響範囲を確かめ、まず被害を止め、原因を調べ、再発を防ぎます。手順は運用手順書にまとめます。"],
+  q:[["アラートの設計で良いのは？",["利用者への影響に直結する指標で、対応が要るときだけ鳴らす","あらゆる警告を全員に送る","鳴らさない","毎分鳴らす"],"鳴りすぎるアラートは、やがて誰も見なくなります。"],
+     ["障害対応で最初にやることは？",["影響範囲を確かめ、まず被害を止める","犯人探し","再発防止の会議","黙って直す"],"原因の追究は、被害を止めてからです。"],
+     ["LLMアプリで特に記録しておきたいのは？",["入出力の要約、遅延、エラー、費用、利用者の評価","何も記録しない","画面のスクリーンショットだけ","開発者の勤務時間"],"品質と費用の変化に、早く気づけます。"]]},
+ {t:"引き継ぎと定着",p:["ゴールは、顧客が自分たちで使い続け、直していける状態です。","README、構成図、運用手順、よくある質問を残し、担当者向けの説明会を開きます。","導入の前と後で時間やミスを測って報告し、次の改善候補を一覧にします。"],
+  q:[["FDEの案件のゴールに近いのは？",["顧客が自分たちで使い続け、改善できる状態","自分がいないと動かない仕組み","デモが動いた瞬間","契約の終了日"],"手を離しても価値が出続けることが、本当の成果です。"],
+     ["引き継ぎ資料に入れたいのは？",["構成図、運用手順、よくある問題と対処","開発中の雑談ログ","個人のメモだけ","何も要らない"],"困ったときに、担当者が自分で動けるようにします。"],
+     ["効果報告で説得力があるのは？",["導入前と後で、時間やミスを同じ方法で測った数字","「好評でした」の一言","開発工数","使った技術の数"],"同じ物差しで測った前後の差が、一番伝わります。"]]}
+ ]}
+];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const DEFS="<defs><linearGradient id=\"sky\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop offset=\"0\" stop-color=\"#ffffff\"/><stop offset=\"1\" stop-color=\"#e3efff\"/></linearGradient><linearGradient id=\"cylW\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"0\"><stop offset=\"0\" stop-color=\"#f4f7fc\"/><stop offset=\".55\" stop-color=\"#ffffff\"/><stop offset=\"1\" stop-color=\"#d3dcec\"/></linearGradient><linearGradient id=\"cylN\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"0\"><stop offset=\"0\" stop-color=\"#3a4f9a\"/><stop offset=\".5\" stop-color=\"#4c62b3\"/><stop offset=\"1\" stop-color=\"#1f2b5c\"/></linearGradient><filter id=\"soft\" x=\"-30%\" y=\"-30%\" width=\"160%\" height=\"160%\"><feGaussianBlur stdDeviation=\"5\"/></filter><filter id=\"glow\" x=\"-30%\" y=\"-30%\" width=\"160%\" height=\"160%\"><feGaussianBlur stdDeviation=\"3\"/></filter></defs>";
+/* ---------- progress and lessons (same save keys as FDEへの道) ---------- */
+const TITLES=["見習い","ルーキー","ビルダー","インテグレーター","ソリューション職人","現場エンジニア","FDE"];
+const KEY="fde-road-v1";
+const reduceM=typeof matchMedia!=="undefined"&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+const pad=n=>String(n).padStart(2,"0");
+const fmt=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const today=()=>fmt(new Date());
+const md=s=>{const[,m,d]=s.split("-");return (+m)+"/"+(+d)};
+const AM=Object.fromEntries(AREAS.map(a=>[a.id,a]));
+const AREAN=Object.fromEntries(AREAS.map(a=>[a.id,a.n]));
+const ASUM=Object.fromEntries(AREAS.map(a=>[a.id,a.sum]));
+const CNT=t=>t.log.length;
+const ENC=()=>T.reduce((s,t)=>s+t.log.length,0);
+const lastD=t=>t.log.reduce((m,l)=>l[0]>m?l[0]:m,"");
+const firstD=t=>t.log.reduce((m,l)=>l[0]<m?l[0]:m,"9999");
+const lid=(si,li)=>"s"+si+"l"+li;
+const areaOfLesson=(si,li)=>AREAS.find(a=>a.L.some(([s,l])=>s===si&&l===li));
+const areaOpen=a=>T.some(t=>t.a===a);
+const lessonOpen=(si,li)=>areaOpen(areaOfLesson(si,li).id)||!!P.done[lid(si,li)];
+const isNew=t=>{const d=new Date();d.setDate(d.getDate()-2);return firstD(t)>=fmt(d)};
+let P={v:1,done:{},days:[],miss:{},t:0};
+function clean(o){const r={v:1,done:{},days:[],miss:{},t:Number(o&&o.t)||0};if(!o||typeof o!=="object")return r;
+ for(const [k,v] of Object.entries(o.done||{})){const b=Math.max(0,Math.min(3,Number(v&&v.best)||0));if(/^s\d+l\d+$/.test(k))r.done[k]={best:b}}
+ r.days=[...new Set((Array.isArray(o.days)?o.days:[]).filter(d=>/^\d{4}-\d\d-\d\d$/.test(d)))].sort().slice(-400);
+ for(const [k,v] of Object.entries(o.miss||{}))if(/^s\d+l\d+q\d+$/.test(k))r.miss[k]=Number(v)||1;return r}
+function merge(a,b){a=clean(a);b=clean(b);const r=clean(a.t>=b.t?a:b);
+ for(const x of [a,b])for(const [k,v] of Object.entries(x.done))if(!r.done[k]||r.done[k].best<v.best)r.done[k]={best:v.best};
+ r.days=[...new Set([...a.days,...b.days])].sort().slice(-400);r.t=Math.max(a.t,b.t);return r}
+try{P=clean(JSON.parse(localStorage.getItem(KEY)||"null"))}catch(e){}
+let ref=null,writing=false,pending=false;
+function push(){if(!ref)return;if(writing){pending=true;return}writing=true;
+ Promise.resolve().then(()=>ref.set(clean(P))).catch(()=>{}).finally(()=>{writing=false;if(pending){pending=false;push()}})}
+function save(){P.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}push()}
+const xp=()=>Object.values(P.done).reduce((s,d)=>s+d.best*10+20,0);
+const lvl=x=>Math.floor(x/100)+1;
+const title=lv=>TITLES[Math.min(Math.floor((lv-1)/2),TITLES.length-1)];
+function stars(b){return `<span class="stars" aria-label="3つ中${b}つ">`+[0,1,2].map(k=>k<b?"★":`<span class="off">★</span>`).join("")+"</span>"}
+let onProgress=()=>{};
+/* small blocks for the text panel */
+function statsHtml(){const openL=AREAS.filter(a=>areaOpen(a.id)).reduce((s,a)=>s+a.L.length,0),done=Object.keys(P.done).length,x=xp(),lv=lvl(x),nm=Object.keys(P.miss).length;
+ return `<div class="stats"><div><span>聞いた語</span><b>${T.length}</b></div><div><span>出会い</span><b>${ENC()}</b></div><div><span>レッスン</span><b>${done}<small>/${openL}</small></b></div>
+ <div class="lv"><span>Lv.${lv}</span><b>${esc(title(lv))}</b><i><em style="width:${x%100}%"></em></i></div></div>${nm?`<button class="pill rev" id="rev">苦手を復習 ${nm}問</button>`:""}`}
+function lessonCards(aid){const a=AM[aid],open=areaOpen(aid);
+ return `<div class="ls">${a.L.map(([si,li])=>{const l=S[si].l[li],d=P.done[lid(si,li)],ok=open||d;
+  return `<button class="lc" data-si="${si}" data-li="${li}" ${ok?"":"disabled"}><small>${esc(S[si].n)}より</small><b>${esc(l.t)}</b><span>${d?stars(d.best)+" "+(d.best===3?"満点":"もう一度で満点"):ok?"要点を読んで3問":"この地区で語を一つ聞くと開きます"}</span></button>`}).join("")}</div>`}
+function logHtml(t){return `<ul class="log">${t.log.slice().sort((x,y)=>x[0].localeCompare(y[0])).map(l=>`<li><time>${md(l[0])}</time><span>${esc(l[1])}</span><small>${esc(l[2])}</small></li>`).join("")}</ul>`}
+function trailHtml(n=6){const all=T.flatMap(t=>t.log.map(l=>({t,l}))).sort((a,b)=>b.l[0].localeCompare(a.l[0])).slice(0,n);
+ return `<div class="trail">${all.map(({t,l})=>`<button data-term="${t.id}"><small>${md(l[0])}</small>${esc(t.n)}</button>`).join("")}</div>`}
+/* ---------- lesson overlay ---------- */
+let L=null,lastFocus=null;
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function mkQ(si,li,qi){const q=S[si].l[li].q[qi];return {si,li,id:lid(si,li)+"q"+qi,text:q[0],ch:q[1],ex:q[2],order:shuffle([0,1,2,3])}}
+function openLesson(si,li){if(!S[si]||!S[si].l[li]||!lessonOpen(si,li))return;if(!L)lastFocus=document.activeElement;L={si,li,phase:"learn",review:false};$("ov").hidden=false;drawOv();$("pn").focus()}
+function openReview(){const ids=shuffle(Object.keys(P.miss)).slice(0,6);
+ const qs=ids.map(id=>{const m=id.match(/^s(\d+)l(\d+)q(\d+)$/);if(!m)return null;const si=+m[1],li=+m[2],qi=+m[3];return S[si]&&S[si].l[li]&&S[si].l[li].q[qi]?mkQ(si,li,qi):null}).filter(Boolean);
+ if(!qs.length){P.miss={};save();onProgress();return}lastFocus=document.activeElement;L={review:true,phase:"quiz",qs,qi:0,score:0,ans:null};$("ov").hidden=false;drawOv();$("pn").focus()}
+function startQuiz(){L.phase="quiz";L.qs=[0,1,2].map(qi=>mkQ(L.si,L.li,qi));L.qi=0;L.score=0;L.ans=null;drawOv();$("pn").focus()}
+function closeOv(){L=null;$("ov").hidden=true;onProgress();if(lastFocus&&document.contains(lastFocus))lastFocus.focus()}
+function answer(k){if(!L||L.phase!=="quiz"||L.ans!==null)return;const q=L.qs[L.qi],orig=q.order[k];if(orig===undefined)return;L.ans=orig;
+ if(orig===0){L.score++;if(L.review)delete P.miss[q.id]}else P.miss[q.id]=(P.miss[q.id]||0)+1;drawOv();const nb=$("nx");if(nb)nb.focus()}
+function nextLessonInArea(si,li){const a=areaOfLesson(si,li),i=a.L.findIndex(([s,l])=>s===si&&l===li);for(let j=i+1;j<a.L.length;j++){const [s,l]=a.L[j];if(lessonOpen(s,l))return a.L[j]}return null}
+function nextQ(){if(L.ans===null)return;L.qi++;L.ans=null;if(L.qi<L.qs.length){drawOv();$("pn").focus();return}
+ const before=xp();if(!L.review){const k=lid(L.si,L.li),old=P.done[k]?P.done[k].best:-1;if(L.score>old)P.done[k]={best:L.score}}
+ if(!P.days.includes(today()))P.days.push(today());save();L.gain=xp()-before;L.lvUp=lvl(xp())>lvl(before);L.phase="result";drawOv();$("pn").focus();if(L.score===L.qs.length)confetti()}
+function drawOv(){const pn=$("pn"),x=`<button class="x" id="cl" aria-label="閉じる">×</button>`;
+ if(L.phase==="learn"){const s=S[L.si],l=s.l[L.li],a=areaOfLesson(L.si,L.li);
+  pn.innerHTML=x+`<p class="tag">${esc(a.n)}のレッスン・${esc(s.n)}より</p><h2>${esc(l.t)}</h2><ul class="pts">${l.p.map(p=>`<li>${esc(p)}</li>`).join("")}</ul>
+  ${l.c?`<div class="cw"><pre><code>${esc(l.c)}</code></pre><button class="cp" id="cp">コピー</button></div>`:""}<div class="row"><button class="go" id="sq">クイズへ（3問）</button></div>`;
+  $("sq").onclick=startQuiz;const cp=$("cp");if(cp)cp.onclick=()=>{navigator.clipboard.writeText(l.c).then(()=>{cp.textContent="コピーしました"},()=>{cp.textContent="選んでコピーしてください"})};
+ }else if(L.phase==="quiz"){const q=L.qs[L.qi],n=L.qs.length,tag=L.review?"苦手の復習":esc(S[q.si].l[q.li].t);
+  const btns=q.order.map((o,k)=>{let c="";if(L.ans!==null){if(o===0)c="ok";else if(o===L.ans)c="ng"}return `<button data-k="${k}" class="${c}" ${L.ans!==null?"disabled":""}><i>${k+1}</i><span>${esc(q.ch[o])}</span></button>`}).join("");
+  const ex=L.ans===null?"":`<div class="ex ${L.ans===0?"ok":"ng"}" role="status"><b>${L.ans===0?"正解":"おしい、正解は「"+esc(q.ch[0])+"」"}</b>${esc(q.ex)}</div><div class="row"><button class="go" id="nx">${L.qi+1<n?"次へ":"結果を見る"}</button></div>`;
+  pn.innerHTML=x+`<p class="tag">${tag}</p><div class="qh"><div class="bar"><i style="width:${(L.qi/n)*100}%"></i></div><span>${L.qi+1} / ${n}</span></div><p class="q">${esc(q.text)}</p><div class="ch" id="ch">${btns}</div>${ex}`;
+  $("ch").onclick=e=>{const b=e.target.closest("button[data-k]");if(b)answer(+b.dataset.k)};const nx=$("nx");if(nx)nx.onclick=nextQ;
+ }else{const n=L.qs.length,full=L.score===n;const msg=L.review?(full?"苦手をすべて克服しました":"正解した問題は苦手リストから外しました"):(full?"満点です":"要点を読み直して、もう一度挑戦できます");
+  const nx=L.review?null:nextLessonInArea(L.si,L.li);
+  pn.innerHTML=x+`<div class="res"><p class="tag" style="margin:0">${L.review?"復習の結果":esc(S[L.si].l[L.li].t)}</p><div class="big">${L.score} / ${n}</div><p>${msg}</p>
+  ${L.gain>0?`<span class="xp">+${L.gain} XP${L.lvUp?"　レベルアップ！ Lv."+lvl(xp())+" "+esc(title(lvl(xp()))):""}</span>`:""}</div>
+  <div class="row">${L.review?"":`<button class="sec" id="ag">もう一度</button>`}<button class="sec" id="bk">地図に戻る</button>${nx?`<button class="go" id="nl">この地区の次のレッスン</button>`:""}</div>`;
+  const ag=$("ag");if(ag)ag.onclick=()=>{L.phase="learn";drawOv();$("pn").focus()};$("bk").onclick=closeOv;
+  const nl=$("nl");if(nl)nl.onclick=()=>{L={si:nx[0],li:nx[1],phase:"learn",review:false};onProgress();drawOv();$("pn").focus()}}
+ $("cl").onclick=closeOv}
+function confetti(){if(reduceM)return;const cs=["#2f6bff","#00b4e6","#ff5f6d","#ffb520","#8b5cf6"];
+ for(let i=0;i<36;i++){const e=document.createElement("i");e.className="cf";e.style.left=Math.random()*100+"vw";e.style.background=cs[i%cs.length];e.style.setProperty("--dx",(Math.random()*160-80)+"px");e.style.animationDelay=Math.random()*.3+"s";document.body.appendChild(e);setTimeout(()=>e.remove(),2200)}}
+function ovKeys(e){if(!L)return false;if(e.key==="Escape"){closeOv();return true}
+ if(L.phase==="quiz"&&/^[1-4]$/.test(e.key)){answer(+e.key-1);return true}
+ if(L.phase==="quiz"&&e.key==="Enter"&&L.ans!==null&&document.activeElement.id!=="nx"){e.preventDefault();nextQ();return true}
+ if(e.key==="Tab"){const f=[...$("pn").querySelectorAll("button:not([disabled])")];if(f.length){const a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}}}
+ return true}
+/* ---------- sync with the account (same doc as before) ---------- */
+async function connect(){try{if(!window.claude||!window.claude.use)return;const [db,u]=await Promise.all([window.claude.use("db"),window.claude.use("user")]);if(!db||!u)return;
+ const id=await u.id();if(!id)return;const r=db.doc("data/users/"+id+"/progress");
+ const snap=await Promise.race([r.get(),new Promise((_,rej)=>setTimeout(()=>rej(new Error("timeout")),10000))]);
+ const fromCache=!!(snap.metadata&&snap.metadata.fromCache),server=snap.exists?clean(snap.data()):null,before=JSON.stringify(clean(P));
+ if(server){P=merge(P,server);try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}}ref=r;
+ if(JSON.stringify(clean(P))!==before&&!L)onProgress();
+ const hasLocal=Object.keys(P.done).length||P.days.length;if(!fromCache&&hasLocal&&(!server||JSON.stringify(server)!==JSON.stringify(clean(P))))push()}catch(e){}}
+/* ===== Gotown: a navy tower in the middle, nine toy-like islands around it (pure: no DOM needed) ===== */
+const f1=n=>Math.round(n*10)/10;
+function hash(s){let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return h}
+function mix(h,k){const n=parseInt(h.slice(1),16),t=k<0?0:255,a=Math.abs(k);const ch=x=>Math.round(x+(t-x)*a);return "#"+((1<<24)|(ch(n>>16)<<16)|(ch(n>>8&255)<<8)|ch(n&255)).toString(16).slice(1)}
+function lerp(a,b,t){const A=parseInt(a.slice(1),16),B=parseInt(b.slice(1),16);const ch=s=>Math.round(((A>>s)&255)+(((B>>s)&255)-((A>>s)&255))*t);return "#"+((1<<24)|(ch(16)<<16)|(ch(8)<<8)|ch(0)).toString(16).slice(1)}
+const NV="#1f2b5c",OLW=1.1;
+let ROT=0,RC=1,RS=0;
+function setRot(r){ROT=r;RC=Math.cos(r);RS=Math.sin(r)}
+function RO(u,v){return [u*RC-v*RS,u*RS+v*RC]}
+function ISO(u,v,h=0){const [a,b]=RO(u,v);return [f1(a-b),f1((a+b)/2-h)]}
+function DEP(u,v){const [a,b]=RO(u,v);return a+b}
+const pt=(u,v,h)=>ISO(u,v,h).join(",");
+const OL=` stroke="${NV}" stroke-width="${OLW}" stroke-linejoin="round"`;
+const poly=(ps,fill,extra="")=>`<polygon points="${ps.join(" ")}" fill="${fill}"${extra}/>`;
+const line=(a,b,st)=>`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"${st}/>`;
+function rrect(u0,v0,w,d,r,n=3){r=Math.min(r,w/2,d/2);const o=[];
+ for(const [cu,cv,a0] of [[u0+w-r,v0+r,-90],[u0+w-r,v0+d-r,0],[u0+r,v0+d-r,90],[u0+r,v0+r,180]])
+  for(let i=0;i<=n;i++){const a=(a0+90*i/n)*Math.PI/180;o.push([cu+r*Math.cos(a),cv+r*Math.sin(a)])}
+ return o}
+function circ(u,v,r,n=24){const o=[];for(let i=0;i<n;i++){const a=i/n*2*Math.PI;o.push([u+r*Math.cos(a),v+r*Math.sin(a)])}return o}
+/* extruded outline with a navy edge: the toy look */
+function prism(o,z,h,c,opt={}){
+ const n=o.length;let ar=0;for(let i=0;i<n;i++){const a=o[i],b=o[(i+1)%n];ar+=a[0]*b[1]-b[0]*a[1]}const sg=ar>0?1:-1;const fs=[];
+ for(let i=0;i<n;i++){const a=o[i],b=o[(i+1)%n],du=b[0]-a[0],dv=b[1]-a[1],L=Math.hypot(du,dv);if(L<.05)continue;
+  const nu=sg*dv/L,nv=-sg*du/L,ru=nu*RC-nv*RS,rv=nu*RS+nv*RC;if(ru+rv<=.02)continue;
+  fs.push({d:DEP((a[0]+b[0])/2,(a[1]+b[1])/2),a,b,L,col:lerp(c.r,c.l,Math.max(0,Math.min(1,(rv-ru+1.4143)/2.8286)))})}
+ fs.sort((x,y)=>x.d-y.d);let s="";const ol=opt.noOl?` stroke-linejoin="round"`:OL;
+ for(const f of fs){const A=f.a,B=f.b;
+  s+=poly([pt(A[0],A[1],z),pt(B[0],B[1],z),pt(B[0],B[1],z+h),pt(A[0],A[1],z+h)],f.col,opt.noOl?` stroke="${f.col}" stroke-width=".6"`:` stroke="${f.col}" stroke-width=".6"`);
+  if(opt.win&&f.L>8)for(const wz of opt.win.z){const q=(t,zz)=>pt(A[0]+(B[0]-A[0])*t,A[1]+(B[1]-A[1])*t,zz);
+   const segs=opt.win.n?Math.max(1,Math.round(f.L/opt.win.n)):1;
+   for(let k=0;k<segs;k++){const t0=(k+.22)/segs,t1=(k+.78)/segs;s+=poly([q(t0,z+wz),q(t1,z+wz),q(t1,z+wz+opt.win.h),q(t0,z+wz+opt.win.h)],opt.win.c)}}}
+ /* silhouette: outline the visible sides as one shape, then the top */
+ if(!opt.noOl&&fs.length){for(const f of fs){const A=f.a,B=f.b;s+=`<polyline points="${[pt(A[0],A[1],z+h),pt(A[0],A[1],z),pt(B[0],B[1],z),pt(B[0],B[1],z+h)].join(" ")}" fill="none"${OL}/>`}}
+ s+=poly(o.map(p=>pt(p[0],p[1],z+h)),c.t,ol);
+ return s}
+/* cylinders and spheres look the same from every side, so they are drawn in screen space */
+function cyl(u,v,r,z,h,c,opt={}){const [x,y0]=ISO(u,v,z),y1=f1(y0-h),ry=f1(r/2);
+ let s=`<path d="M${f1(x-r)} ${y1} L${f1(x-r)} ${y0} A${r} ${ry} 0 0 0 ${f1(x+r)} ${y0} L${f1(x+r)} ${y1}Z" fill="url(#${opt.grad||"cylW"})"${opt.noOl?"":OL}/>`;
+ if(opt.fill)s=`<path d="M${f1(x-r)} ${y1} L${f1(x-r)} ${y0} A${r} ${ry} 0 0 0 ${f1(x+r)} ${y0} L${f1(x+r)} ${y1}Z" fill="${opt.fill}"${opt.noOl?"":OL}/>`;
+ if(opt.band)for(const [bz,bh,bc] of opt.band)s+=`<path d="M${f1(x-r)} ${f1(y0-bz-bh)} L${f1(x-r)} ${f1(y0-bz)} A${r} ${ry} 0 0 0 ${f1(x+r)} ${f1(y0-bz)} L${f1(x+r)} ${f1(y0-bz-bh)} A${r} ${ry} 0 0 1 ${f1(x-r)} ${f1(y0-bz-bh)}Z" fill="${bc}"/>`;
+ s+=`<ellipse cx="${x}" cy="${y1}" rx="${r}" ry="${ry}" fill="${c||"#ffffff"}"${opt.noOl?"":OL}/>`;return s}
+function sphere(x,y,r,fill,hi="#ffffff"){return `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}"${OL}/><ellipse cx="${f1(x-r*.35)}" cy="${f1(y-r*.4)}" rx="${f1(r*.32)}" ry="${f1(r*.22)}" fill="${hi}" opacity=".7"/>`}
+const shadowO=(o,z,dy,op=.12)=>`<polygon points="${o.map(p=>{const [x,y]=ISO(p[0],p[1],z);return x+","+f1(y+dy)}).join(" ")}" fill="#1b2a6b" opacity="${op}" filter="url(#soft)"/>`;
+const shadowE=(u,v,z,r,op=.14)=>{const [x,y]=ISO(u,v,z);return `<ellipse cx="${x}" cy="${f1(y+2)}" rx="${f1(r*1.15)}" ry="${f1(r*.55)}" fill="#1b2a6b" opacity="${op}" filter="url(#soft)"/>`};
+const W={t:"#ffffff",l:"#f2f5fb",r:"#d6deec"};
+const NAVYM={t:"#4a5fae",l:"#33478f",r:"#1f2b5c"};
+const acc=(c)=>({t:mix(c,.35),l:mix(c,.08),r:mix(c,-.22)});
+function box(u,v,w,d,z,h,c,opt={}){const o=rrect(u-w/2,v-d/2,w,d,opt.r==null?3:opt.r,2);return (opt.noShadow?"":shadowO(o,z,3,.13))+prism(o,z,h,c,opt)}
+/* a vertical panel along local u, turned by angle a around (u,v) */
+function panel(u,v,a,w,z0,z1,fill,extra=""){const cu=Math.cos(a)*w/2,cv=Math.sin(a)*w/2;return poly([pt(u-cu,v-cv,z0),pt(u+cu,v+cv,z0),pt(u+cu,v+cv,z1),pt(u-cu,v-cv,z1)],fill,extra||OL)}
+
+/* ---------- the islands ---------- */
+const ACC={kensho:"#ff5f6d",chino:"#8b5cf6",takuwaeru:"#22c55e",dodai:"#f5b301",tsukuru:"#ef4444",tsunagu:"#f97316",genba:"#14b8a6",unyo:"#0ea5e9",sec:"#3b5bdb"};
+const TRACK={du:6,dv:-28,ru:58,rv:36,w:15};
+/* small helpers placed on islands */
+const tree=(u,v,z,s=1)=>{const [x,y]=ISO(u,v,z);const k=Math.floor((u*7+v*13)>>>0)%3;
+ if(k===2)return {d:DEP(u,v),svg:shadowE(u,v,z,6*s,.12)+line([x,y],[x,f1(y-6*s)],` stroke="#7a4a2c" stroke-width="${f1(2*s)}"`)+`<path d="M${f1(x-8*s)} ${f1(y-5*s)} L${x} ${f1(y-26*s)} L${f1(x+8*s)} ${f1(y-5*s)}Z" fill="#3f9f5a"${OL}/><path d="M${x} ${f1(y-26*s)} L${f1(x+8*s)} ${f1(y-5*s)} L${x} ${f1(y-5*s)}Z" fill="#2f8048"/>`};
+ return {d:DEP(u,v),svg:shadowE(u,v,z,6*s,.12)+line([x,y],[x,f1(y-10*s)],` stroke="#7a4a2c" stroke-width="${f1(2*s)}"`)+sphere(x,f1(y-16*s),f1(8*s),k?"#5cbf6a":"#7fcf5f","#d8f5c8")}};
+/* a resident: a little person in a coloured shirt */
+const bot=(u,v,z,c="#3b82f6",s=1)=>{const [x,y]=ISO(u,v,z);const k=s,hair=["#5a3b2a","#2b2b35","#c9873f"][(Math.floor(Math.abs(u+v))%3)];
+ return {d:DEP(u,v),svg:shadowE(u,v,z,4*k,.14)+`<g transform="translate(${x} ${y}) scale(${k})"><rect x="-3.2" y="-6" width="2.4" height="6" rx="1" fill="#3a4a7a"/><rect x=".8" y="-6" width="2.4" height="6" rx="1" fill="#3a4a7a"/><rect x="-4.8" y="-14" width="9.6" height="9" rx="3.5" fill="${c}"${OL}/><circle cx="0" cy="-18" r="4.4" fill="#f6d2b0"${OL}/><path d="M-4.4 -18.6 A4.4 4.4 0 0 1 4.4 -18.6 L3.2 -19.6 L-3.2 -19.6Z" fill="${hair}"/></g>`}};
+function checkerPanel(u,v,a,w,z0,h,n=6){let s="";const cu=Math.cos(a),cv=Math.sin(a);for(let i=0;i<n;i++)for(let j=0;j<2;j++){const t0=-w/2+w*i/n,t1=t0+w/n,zz=z0+j*h/2;
+  s+=poly([pt(u+cu*t0,v+cv*t0,zz),pt(u+cu*t1,v+cv*t1,zz),pt(u+cu*t1,v+cv*t1,zz+h/2),pt(u+cu*t0,v+cv*t0,zz+h/2)],(i+j)%2?"#ffffff":NV)}return s}
+function flag(u,v,z,c){const [x,y]=ISO(u,v,z);return line([x,y],[x,f1(y-30)],` stroke="${NV}" stroke-width="1.4"`)+(c?`<path class="wave" d="M${x} ${f1(y-30)} l14 4 -14 5z" fill="${c}"${OL}/>`:`<g class="wave"><rect x="${x}" y="${f1(y-30)}" width="13" height="9" fill="#fff"${OL}/><rect x="${x}" y="${f1(y-30)}" width="4.3" height="4.5" fill="${NV}"/><rect x="${f1(x+8.6)}" y="${f1(y-30)}" width="4.3" height="4.5" fill="${NV}"/><rect x="${f1(x+4.3)}" y="${f1(y-25.5)}" width="4.3" height="4.5" fill="${NV}"/></g>`)}
+
+/* ---------- signature objects (one big thing per island) ---------- */
+function signature(id,I){const u=I.u,v=I.v,z=I.top,out=[];const add=(uu,vv,s,dd=0)=>out.push({d:DEP(uu,vv)+dd,svg:s});const A=ACC[id];
+ switch(id){
+ case "kensho":{const cu=u+TRACK.du,cv=v+TRACK.dv,ring=(ru,rv,n=40)=>{const o=[];for(let i=0;i<n;i++){const a=i/n*2*Math.PI;o.push(pt(cu+ru*Math.cos(a),cv+rv*Math.sin(a),z+1))}return o.join(" ")};
+  add(cu,cv-200,`<polygon points="${ring(TRACK.ru+TRACK.w/2,TRACK.rv+TRACK.w/2)}" fill="#dfe6f4"${OL}/><polygon points="${ring(TRACK.ru-TRACK.w/2,TRACK.rv-TRACK.w/2)}" fill="#c6efd6"${OL}/><polygon points="${ring(TRACK.ru,TRACK.rv)}" fill="none" stroke="#fff" stroke-width="1.4" stroke-dasharray="5 5"/>`,-400);
+  /* checkered start gantry over the front straight */
+  const gu=cu+14,v0=cv+TRACK.rv-TRACK.w/2-5,v1=cv+TRACK.rv+TRACK.w/2+5,hh=34;let g="";
+  for(const q of [v0,v1])g+=box(gu,q,4,4,z,hh,W,{r:1});
+  g+=prism(rrect(gu-3,v0-3,6,v1-v0+6,1,1),z+hh,8,W)+checkerPanel(gu+3,(v0+v1)/2,Math.PI/2,v1-v0+6,z+hh,8,7);
+  add(gu,(v0+v1)/2,g,10);
+  for(const [a,b] of [[-52,-54],[60,-50],[-46,20]])add(u+TRACK.du+a,v+TRACK.dv+b,flag(u+TRACK.du+a,v+TRACK.dv+b,z));
+  add(u+TRACK.du-4,v+TRACK.dv,bot(u+TRACK.du-4,v+TRACK.dv,z+1,"#ff5f6d",1.1).svg);
+  break}
+ case "chino":{const ou=u-22,ov=v-26;let s=shadowE(ou,ov,z,32,.16)+cyl(ou,ov,30,z,24,"#ffffff",{band:[[10,5,"#c9b8ff"]]});const [x,y]=ISO(ou,ov,z+24);
+  s+=`<path d="M${f1(x-28)} ${y} A28 28 0 0 1 ${f1(x+28)} ${y} A28 14 0 0 1 ${f1(x-28)} ${y}Z" fill="#f1ecff"${OL}/><path d="M${f1(x-5)} ${f1(y+3)} L${f1(x-4)} ${f1(y-27)} L${f1(x+5)} ${f1(y-27)} L${f1(x+5)} ${f1(y+3)}Z" fill="${NV}"/>`;
+  s+=`<line x1="${x}" y1="${f1(y-16)}" x2="${f1(x-22)}" y2="${f1(y-44)}" stroke="#6d28d9" stroke-width="7" stroke-linecap="round"/><line x1="${x}" y1="${f1(y-16)}" x2="${f1(x-22)}" y2="${f1(y-44)}" stroke="${NV}" stroke-width="1" opacity=".5"/>`;
+  add(ou,ov,s);
+  /* a floating planet */
+  const pu=u+40,pv=v-40,[px,py]=ISO(pu,pv,z+64);
+  add(pu,pv,shadowE(pu,pv,z,14,.1)+`<g class="float"><ellipse cx="${px}" cy="${py}" rx="27" ry="8" fill="none" stroke="${NV}" stroke-width="3.6" transform="rotate(-14 ${px} ${py})"/><ellipse cx="${px}" cy="${py}" rx="27" ry="8" fill="none" stroke="#c4b5fd" stroke-width="2" transform="rotate(-14 ${px} ${py})"/>${sphere(px,py,15,"#a78bfa","#efe7ff")}<path d="M${f1(px-27)} ${f1(py+5)} A27 8 0 0 0 ${f1(px+26)} ${f1(py-7)}" transform="rotate(-14 ${px} ${py})" fill="none" stroke="#c4b5fd" stroke-width="2"/></g>`);
+  for(const [a,b] of [[18,6],[-58,10]])add(u+a,v+b,`<path class="tw${(a>0)?1:2}" d="${star(...ISO(u+a,v+b,z+80),4)}" fill="#ffd34d"/>`);
+  break}
+ case "takuwaeru":{const du=-20,dv=-20;let s=shadowE(u+du,v+dv,z,26,.15);
+  for(let k=0;k<3;k++)s+=cyl(u+du,v+dv,24,z+k*15,13,"#d8f8e4",{fill:k%2?"#9be8b8":"#bdf2cf"});
+  s+=cyl(u+du,v+dv,24,z+45,0,"#ffffff");add(u+du,v+dv,s);
+  /* bookshelf */
+  let b=box(u-44,v+26,14,44,z,30,W);const cs=["#22c55e","#3b82f6","#f59e0b","#ec4899","#8b5cf6"];
+  for(let k=0;k<5;k++){const q=v+26-18+k*8;b+=prism(rrect(u-37.5,q-3,2,6,.5,1),z+4,18-k%3*3,acc(cs[k]),{noOl:1})}
+  add(u-44,v+26,b);break}
+ case "dodai":{const du=-22,dv=-22;let s=shadowE(u+du,v+dv,z,28,.15);
+  const [x,y]=ISO(u+du,v+dv,z);s+=`<path d="M${f1(x-26)} ${y} C${f1(x-16)} ${f1(y-26)} ${f1(x-16)} ${f1(y-36)} ${f1(x-20)} ${f1(y-52)} L${f1(x+20)} ${f1(y-52)} C${f1(x+16)} ${f1(y-36)} ${f1(x+16)} ${f1(y-26)} ${f1(x+26)} ${y} A26 13 0 0 1 ${f1(x-26)} ${y}Z" fill="url(#cylW)"${OL}/><ellipse cx="${x}" cy="${f1(y-52)}" rx="20" ry="10" fill="#fff6d6"${OL}/>`;
+  s+=`<g class="steam"><circle cx="${f1(x-4)}" cy="${f1(y-66)}" r="7" fill="#fff"${OL}/><circle cx="${f1(x+7)}" cy="${f1(y-74)}" r="5" fill="#fff"${OL}/></g>`;
+  add(u+du,v+dv,s);
+  let p=box(u+38,v-28,26,22,z,26,W,{win:{c:"#ffe28a",h:5,z:[9],n:8}});const [bx,by]=ISO(u+38,v-28,z+40);
+  p+=`<path d="M${f1(bx+2)} ${f1(by-12)} l-8 13 h6 l-3 11 9 -15 h-6z" fill="#ffd21f"${OL}/>`;add(u+38,v-28,p);
+  for(const [a,b] of [[-50,30],[-30,48]]){add(u+a,v+b,prism([[u+a-9,v+b-6],[u+a+9,v+b-6],[u+a+9,v+b+6],[u+a-9,v+b+6]],z+4,2,{t:"#3b82f6",l:"#2d6cdf",r:"#1f4fb0"})+line(ISO(u+a,v+b,z),ISO(u+a,v+b,z+4),` stroke="${NV}" stroke-width="1.2"`))}
+  break}
+ case "tsukuru":{let s=box(u-8,v-10,44,26,z,22,acc("#ef4444"),{r:4});const [x,y]=ISO(u-8,v-10,z+22);
+  s+=`<path d="M${f1(x-10)} ${y} v-9 a3 3 0 0 1 3 -3 h14 a3 3 0 0 1 3 3 v9" fill="none" stroke="${NV}" stroke-width="3"/><rect x="${f1(x-6)}" y="${f1(y+6)}" width="12" height="5" rx="1.5" fill="#ffd34d"${OL}/>`;add(u-8,v-10,s);
+  const [gx,gy]=ISO(u+34,v+26,z+20);add(u+34,v+26,shadowE(u+34,v+26,z,12)+`${gear(gx,gy,14,"#9fb3d6")}`);break}
+ case "tsunagu":{let s=box(u,v-10,90,24,z,6,W,{r:3});s+=box(u-26,v-10,8,8,z+6,22,W,{r:2})+box(u+26,v-10,8,8,z+6,22,W,{r:2})+box(u,v-10,70,22,z+28,4,acc("#f97316"),{noShadow:1,r:3});
+  add(u,v-10,s);let r="";for(const q of [v+18,v+28])r+=line(ISO(u-60,q,z+1),ISO(u+60,q,z+1),` stroke="${NV}" stroke-width="1.3"`);
+  for(let k=-56;k<=56;k+=10)r+=line(ISO(u+k,v+15,z+1),ISO(u+k,v+31,z+1),` stroke="#9fb3d6" stroke-width="1.6"`);add(u,v+23,r,-80);
+  let t="";for(let k=0;k<3;k++)t+=box(u-30+k*22,v+23,20,11,z+2,10,k?W:acc("#f97316"),{r:3,noShadow:k>0,win:{c:"#7fe3ff",h:3,z:[5],n:6}});add(u,v+23,t,2);break}
+ case "genba":{let s=box(u-22,v-18,40,32,z,24,W,{win:{c:"#9fd2ff",h:6,z:[7],n:9}})+box(u-22,v-18,42,34,z+24,3,acc("#14b8a6"),{noShadow:1});
+  for(let k=0;k<4;k++){const a=u-42+k*10,b=a+10;s+=poly([pt(a,v-1,z+20),pt(b,v-1,z+20),pt(b,v+7,z+13),pt(a,v+7,z+13)],k%2?"#fff":"#14b8a6",OL)}
+  add(u-22,v-18,s);const [bx,by]=ISO(u+34,v+34,z);add(u+34,v+34,`<path d="M${f1(bx-20)} ${f1(by-6)} h40 l-8 10 h-24z" fill="#ffffff"${OL}/><line x1="${bx}" y1="${f1(by-6)}" x2="${bx}" y2="${f1(by-30)}" stroke="${NV}" stroke-width="1.4"/><path d="M${f1(bx+1)} ${f1(by-29)} l14 18 h-14z" fill="#5eead4"${OL}/>`);break}
+ case "unyo":{let s=box(u-10,v-6,40,30,z,4,W,{r:3});const lu=u-10,lv=v-6;s+=panel(lu,lv-10,0,38,z+4,z+30,"#ffffff");
+  const [x,y]=ISO(lu,lv-10,z+17);s+=`<polyline points="${f1(x-14)},${f1(y+4)} ${f1(x-6)},${f1(y-3)} ${f1(x+2)},${f1(y+1)} ${f1(x+12)},${f1(y-8)}" fill="none" stroke="#0ea5e9" stroke-width="2.2" stroke-linecap="round"/>`;add(lu,lv,s);
+  const cs=["#22c55e","#8b5cf6","#3b82f6","#0ea5e9"];let b="";cs.forEach((c,k)=>{b+=box(u+18+k*11,v+30,9,9,z,14+k*9,acc(c),{r:2,noShadow:k>0})});add(u+30,v+30,b);break}
+ case "sec":{const [x,y]=ISO(u-14,v-8,z+44);let s=shadowE(u-14,v-8,z,18,.15)+line(ISO(u-14,v-8,z),ISO(u-14,v-8,z+18),` stroke="${NV}" stroke-width="2"`);
+  s+=`<g class="float"><path d="M${f1(x)} ${f1(y-26)} l22 8 v14 c0 16 -12 25 -22 30 c-10 -5 -22 -14 -22 -30 v-14z" fill="#4f6ef0"${OL}/><path d="M${f1(x)} ${f1(y-20)} l16 6 v10 c0 12 -9 19 -16 23z" fill="#7d95ff"/><path d="M${f1(x-8)} ${f1(y+2)} l6 6 11 -12" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+  add(u-14,v-8,s);let g="";for(const q of [u+18,u+46])g+=box(q,v+30,8,8,z,34,NAVYM,{r:2});g+=box(u+32,v+30,38,10,z+34,7,NAVYM,{noShadow:1,r:3});
+  g+=panel(u+32,v+30,0,20,z+2,z+32,"#7fe3ff",` opacity=".35"`);add(u+32,v+30,g);break}
+ }
+ const S=(SIGSC[id]||1)*(I.k||1);if(S!==1){const [cx,cy]=ISO(u,v,z);for(const it of out)it.svg=`<g transform="translate(${cx} ${cy}) scale(${S}) translate(${-cx} ${-cy})">${it.svg}</g>`}
+ return out}
+function star(x,y,r){return `M${x} ${f1(y-r)} L${f1(x+r*.3)} ${f1(y-r*.3)} L${f1(x+r)} ${y} L${f1(x+r*.3)} ${f1(y+r*.3)} L${x} ${f1(y+r)} L${f1(x-r*.3)} ${f1(y+r*.3)} L${f1(x-r)} ${y} L${f1(x-r*.3)} ${f1(y-r*.3)}Z`}
+function gear(x,y,r,c){let d="";const n=8;for(let i=0;i<n*2;i++){const a=i/(n*2)*2*Math.PI,rr=i%2?r:r*.78;d+=(i?"L":"M")+f1(x+rr*Math.cos(a))+" "+f1(y+rr*Math.sin(a)*.6)}return `<path d="${d}Z" fill="${c}"${OL}/><ellipse cx="${x}" cy="${y}" rx="${f1(r*.3)}" ry="${f1(r*.18)}" fill="#fff"${OL}/>`}
+
+function propArt(id,u,v,z){const A=ACC[TN[id].a];let s="",h=0;
+ if(!PROPS.has(id))return null;
+ switch(id){
+ case "sdd":{s=line(ISO(u-7,v,z),ISO(u-7,v,z+10),` stroke="${NV}" stroke-width="1.4"`)+line(ISO(u+7,v,z),ISO(u+7,v,z+10),` stroke="${NV}" stroke-width="1.4"`)+panel(u,v,0,26,z+10,z+30,"#2f6bff");
+  const q=(a,b)=>pt(u+a,v,z+b);s+=`<polyline points="${[q(-6,14),q(-6,22),q(0,27),q(6,22),q(6,14),q(-6,14)].join(" ")}" fill="none" stroke="#fff" stroke-width="1.4"/>`;h=32;break}
+ case "kiro":{s=box(u,v,22,20,z,14,{t:"#eaf7ff",l:"#cdeeff",r:"#9fd6f2"},{win:{c:"#ffffff",h:7,z:[3],n:9}});const ap=pt(u,v,z+26),a=pt(u-11,v+10,z+14),b=pt(u+11,v+10,z+14),c=pt(u+11,v-10,z+14),d=pt(u-11,v-10,z+14);
+  s+=poly([d,a,ap],"#b9adff",OL)+poly([a,b,ap],"#a99bff",OL)+poly([b,c,ap],"#7c6cff",OL);h=28;break}
+ case "ccsdd":{s=box(u,v,22,12,z,10,W,{r:3})+box(u+6,v,8,12,z+10,5,{t:"#bfe6ff",l:"#a8dcff",r:"#7cc4f0"},{noShadow:1,r:2});const r0=ISO(u-9,v,z+12.5),r1=ISO(u+1,v,z+12.5);
+  s+=line(r0,r1,` stroke="#2f6bff" stroke-width="4" stroke-linecap="round"`);for(const [a,b] of [[-6,6],[6,6]]){const q=ISO(u+a,v+b,z);s+=`<circle cx="${q[0]}" cy="${f1(q[1]-1)}" r="2.5" fill="${NV}"/>`}h=18;break}
+ case "gdd":{s=shadowE(u,v,z,12)+cyl(u,v,12,z,14,"#ffd8c4",{fill:"#fff1e6"});const [x,y]=ISO(u,v,z+34);s+=`<g class="float"><rect x="${f1(x-10)}" y="${f1(y-9)}" width="20" height="16" rx="6" fill="#fff"${OL}/><path d="M${f1(x-3)} ${f1(y+7)} l-3 5 7 -5z" fill="#fff"${OL}/><text x="${x}" y="${f1(y+4)}" text-anchor="middle" font-size="12" font-weight="900" fill="#ff4f6d">?</text></g>`;h=46;break}
+ case "codd":{const [x,y]=ISO(u,v,z);s=shadowE(u,v,z,6)+line([x,y],[x,f1(y-22)],` stroke="${NV}" stroke-width="1.6"`)+`<ellipse cx="${f1(x-5)}" cy="${f1(y-26)}" rx="7.5" ry="5" fill="none" stroke="${NV}" stroke-width="4.4"/><ellipse cx="${f1(x-5)}" cy="${f1(y-26)}" rx="7.5" ry="5" fill="none" stroke="#22b07d" stroke-width="2.4"/><ellipse cx="${f1(x+5)}" cy="${f1(y-26)}" rx="7.5" ry="5" fill="none" stroke="${NV}" stroke-width="4.4"/><ellipse cx="${f1(x+5)}" cy="${f1(y-26)}" rx="7.5" ry="5" fill="none" stroke="#5be0ae" stroke-width="2.4"/>`;h=34;break}
+ case "bdd":{for(let k=0;k<3;k++){const vv=v+6-k*6;s+=box(u,vv,30,6,z,4+k*5,acc("#ffb020"),{r:1,noShadow:k>0});const cs=["#ff5f6d","#3b82f6","#22c55e","#8b5cf6"];for(let i=0;i<4;i++){const q=ISO(u-11+i*7.3,vv,z+4+k*5);s+=`<circle cx="${q[0]}" cy="${f1(q[1]-2.4)}" r="2.2" fill="${cs[(i+k)%4]}"${OL}/>`}}h=22;break}
+ case "vsdd":{for(const q of [u-10,u+10])s+=box(q,v,4,4,z,22,NAVYM,{r:1});s+=box(u,v,26,6,z+22,5,NAVYM,{noShadow:1,r:2})+panel(u,v,0,16,z+1,z+21,"#5ff0e0",` class="scan" opacity=".4"`);h=30;break}
+ case "tdd":{const [x,y]=ISO(u,v,z);s=shadowE(u,v,z,5)+line([x,y],[x,f1(y-18)],` stroke="${NV}" stroke-width="1.8"`)+`<rect x="${f1(x-5)}" y="${f1(y-36)}" width="10" height="19" rx="4" fill="${NV}"/><circle cx="${x}" cy="${f1(y-31)}" r="3.2" fill="#ff4f6d" class="sigR"/><circle cx="${x}" cy="${f1(y-22)}" r="3.2" fill="#2ee59d" class="sigG"/>`;h=38;break}
+ case "advrev":{for(const [a,b] of [[-6,-6],[6,-6],[-6,6],[6,6]])s+=line(ISO(u+a,v+b,z),ISO(u+a,v+b,z+14),` stroke="${NV}" stroke-width="1.4"`);
+  s+=shadowE(u,v,z,10)+prism(rrect(u-9,v-9,18,18,3,2),z+14,13,{t:"#ffffff",l:"#fff0f0",r:"#f0c9c9"},{win:{c:"#3a4560",h:4,z:[5],n:8}})+box(u,v,21,21,z+27,3,acc("#ff4f6d"),{noShadow:1})+flag(u+6,v-4,z+30,"#ff4f6d");h=58;break}
+ case "harness":{const [x,y]=ISO(u,v,z);s=shadowE(u,v,z,9)+`<g transform="translate(${x} ${y}) scale(1.7)"><rect x="-4.5" y="-10" width="9" height="9" rx="3" fill="#fff"${OL}/><rect x="-6" y="-19" width="12" height="9" rx="4" fill="${NV}"${OL}/><rect x="-4" y="-16.5" width="8" height="3.6" rx="1.8" fill="#7fe3ff"/><path d="M-7.5 -20 v18 M7.5 -20 v18 M-7.5 -8 h15" stroke="#ff9a3d" stroke-width="1.8" stroke-linecap="round" fill="none"/><line x1="0" y1="-19" x2="0" y2="-23" stroke="${NV}" stroke-width="1.2"/><circle cx="0" cy="-24" r="1.8" fill="#8b5cf6"/></g>`;h=44;break}
+ case "planmode":{s=line(ISO(u-8,v,z),ISO(u-8,v,z+10),` stroke="${NV}" stroke-width="1.4"`)+line(ISO(u+8,v,z),ISO(u+8,v,z+10),` stroke="${NV}" stroke-width="1.4"`)+panel(u,v,0,28,z+10,z+32,"#ffffff");
+  for(let k=0;k<3;k++){const zz=z+27-k*6;s+=line(ISO(u-10,v,zz),ISO(u-10+4,v,zz),` stroke="#8b5cf6" stroke-width="2.6"`)+line(ISO(u-3,v,zz),ISO(u+9-k*3,v,zz),` stroke="#b6a6ee" stroke-width="1.6" stroke-linecap="round"`)}h=34;break}
+ case "pstack":{const cs=["#ffb020","#3b82f6","#22c55e","#ff5f6d","#8b5cf6","#14b8a6"];let k=0;s=shadowO(rrect(u-18,v-10,36,20,4),z,3,.13);
+  [[[-10,0],[0,0],[10,0]],[[-5,0],[5,0]],[[0,0]]].forEach((r,i)=>r.forEach(([a,b])=>{s+=prism(rrect(u+a-4.6,v+b-4.6,9.2,9.2,1.6,1),z+i*8.5,8.5,acc(cs[k++%6]))}));h=32;break}
+ case "ontology":{const ns=[[0,0,22,"#22c55e"],[-14,10,10,"#3b82f6"],[14,8,12,"#f59e0b"],[2,-14,8,"#ec4899"]];const P=ns.map(([a,b,hh,c])=>[ISO(u+a,v+b,z+hh),c,a,b]);
+  s=shadowE(u,v,z,16);for(const q of P.slice(1))s+=line(P[0][0],q[0],` stroke="${NV}" stroke-width="1.6"`);for(const [q,c,a,b] of P){s+=line(ISO(u+a,v+b,z),q,` stroke="#9fb3d6" stroke-width="1"`)+sphere(q[0],q[1],5.5,c)}h=34;break}
+ case "markdown":{s=panel(u,v,0,22,z,z+28,"#ffffff");const [x,y]=ISO(u,v,z+14);s+=`<text x="${f1(x-6)}" y="${f1(y-2)}" text-anchor="middle" font-size="11" font-weight="900" fill="#f5b301">#</text>`+line([f1(x-1),f1(y-5)],[f1(x+8),f1(y-1)],` stroke="#9fb3d6" stroke-width="1.6" stroke-linecap="round"`)+line([f1(x-8),f1(y+4)],[f1(x+8),f1(y+8)],` stroke="#c9d6ea" stroke-width="1.6" stroke-linecap="round"`);h=30;break}
+ }
+ return {svg:s,h}}
+/* ---------- growth: buildings by encounters, ranks by term count, tower by total ---------- */
+const STAGE=t=>Math.min(3,t.log.length);
+const STAGEN=["","小屋","お店","ビル"];
+const RANK=n=>n>=6?"都市":n>=3?"町":n>=1?"村":"雲の中";
+const TOWERH=()=>Math.min(170,56+T.length*4);
+/* the first stage: a small, colourful house in one of three shapes, with a door, a window and a flower pot */
+function faceDir(){const c=[[1,0],[0,1],[-1,0],[0,-1]];return c.reduce((m,q)=>DEP(q[0],q[1])>DEP(m[0],m[1])?q:m)}
+function onFace(u,v,w,d,f,t0,t1,z0,z1){const [fu,fv]=f,eu=u+fu*w/2,ev=v+fv*d/2,tu=-fv,tv=fu;return [pt(eu+tu*t0,ev+tv*t0,z0),pt(eu+tu*t1,ev+tv*t1,z0),pt(eu+tu*t1,ev+tv*t1,z1),pt(eu+tu*t0,ev+tv*t0,z1)]}
+const WALLS=["#f7e6c4","#f1d3a8","#fbf0de","#e6bf8e"],ROOFS=["#e2553f","#f08a3c","#c8553d","#d9673a"];
+function warm(c){return {t:c,l:mix(c,-.06),r:mix(c,-.2)}}
+function hut(u,v,z,A,seed){let s="";const wc=WALLS[(seed>>>3)%4],rc=ROOFS[(seed>>>5)%4],wall=warm(wc),R={t:mix(rc,.12),l:rc,r:mix(rc,-.25)},kind=seed%3,f=faceDir();
+ const door=(w,d,hh)=>{const ff=f,half=(ff[0]?d:w);return poly(onFace(u,v,w,d,ff,-2.6,2.6,z,z+Math.min(7,hh-2)),mix(A,-.25),OL)+poly(onFace(u,v,w,d,ff,half/2-5.5,half/2-2.2,z+hh-6,z+hh-3),"#bfe6ff",OL)};
+ const pot=()=>{const pu=u+f[0]*2-f[1]*15,pv=v+f[1]*2+f[0]*15,[x,y]=ISO(pu,pv,z);return shadowE(pu,pv,z,3)+`<rect x="${f1(x-2.6)}" y="${f1(y-4)}" width="5.2" height="4" rx="1" fill="#e07a4f"${OL}/>`+`<circle cx="${x}" cy="${f1(y-6.5)}" r="3.2" fill="#3fbf6f"${OL}/><circle cx="${f1(x+1)}" cy="${f1(y-7.5)}" r="1.2" fill="#ffd23f"/>`};
+ if(kind===0){/* cottage with a gable roof and a chimney */
+  const w=18,d=15,hh=11,rz=z+hh+10;s+=box(u,v,w,d,z,hh,wall,{r:1.5})+door(w,d,hh);
+  const e=1.8,F=[[pt(u-w/2-e,v+d/2+e,z+hh),pt(u+w/2+e,v+d/2+e,z+hh),pt(u+w/2+e,v,rz),pt(u-w/2-e,v,rz)],[pt(u-w/2-e,v-d/2-e,z+hh),pt(u+w/2+e,v-d/2-e,z+hh),pt(u+w/2+e,v,rz),pt(u-w/2-e,v,rz)],[pt(u+w/2,v-d/2,z+hh),pt(u+w/2,v+d/2,z+hh),pt(u+w/2,v,rz-1)],[pt(u-w/2,v-d/2,z+hh),pt(u-w/2,v+d/2,z+hh),pt(u-w/2,v,rz-1)]];
+  const dep=[DEP(u,v+d/2),DEP(u,v-d/2),DEP(u+w/2,v),DEP(u-w/2,v)],col=[R.l,R.r,wall.t,wall.t];
+  [0,1,2,3].sort((i,j)=>dep[i]-dep[j]).forEach(i=>{s+=poly(F[i],col[i],OL)});
+  s+=box(u+w/4,v-d/4,3.5,3.5,z+hh+3,9,{t:"#f6f8fc",l:"#d9e0ee",r:"#b9c4da"},{noShadow:1,r:.5});return {svg:s+pot(),h:hh+12}}
+ if(kind===1){/* round hut with a dome and a little flag */
+  const r=9,hh=10;s+=shadowE(u,v,z,r)+cyl(u,v,r,z,hh,wall);{const [dx,dy]=ISO(u+f[0]*r*.7+f[1]*r*.7,v+f[1]*r*.7+f[0]*r*.7,z);s+=`<rect x="${f1(dx-2.6)}" y="${f1(dy-7.5)}" width="5.2" height="7.5" rx="2.2" fill="${mix(A,-.25)}"${OL}/>`}const [x,y]=ISO(u,v,z+hh);
+  s+=`<path d="M${f1(x-r*1.42)} ${y} A ${f1(r*1.42)} ${f1(r*1.2)} 0 0 1 ${f1(x+r*1.42)} ${y} A ${f1(r*1.42)} ${f1(r*.71)} 0 0 1 ${f1(x-r*1.42)} ${y}Z" fill="${rc}"${OL}/><ellipse cx="${f1(x-4)}" cy="${f1(y-9)}" rx="3" ry="1.8" fill="#fff" opacity=".55"/>`;
+  s+=line([x,f1(y-r*1.2)],[x,f1(y-r*1.2-9)],` stroke="${NV}" stroke-width="1.2"`)+`<path d="M${x} ${f1(y-r*1.2-9)} l7 2.5 l-7 2.5z" fill="${A}"${OL}/>`;return {svg:s+pot(),h:hh+r*1.2+9}}
+ /* kiosk with a striped tent roof */
+ const w=16,d=16,hh=10,ap=pt(u,v,z+hh+11);s+=box(u,v,w,d,z,hh,wall,{r:1.5})+door(w,d,hh);
+ const cs=[[u-w/2-2,v-d/2-2],[u+w/2+2,v-d/2-2],[u+w/2+2,v+d/2+2],[u-w/2-2,v+d/2+2]].map(([a,b])=>pt(a,b,z+hh));
+ const tri=[[3,0],[0,1],[1,2],[2,3]].map(([i,j])=>[cs[i],cs[j]]);const mids=[[u-w/2,v],[u,v-d/2],[u+w/2,v],[u,v+d/2]];
+ [0,1,2,3].sort((i,j)=>DEP(...mids[i])-DEP(...mids[j])).forEach(i=>{s+=poly([tri[i][0],tri[i][1],ap],i%2?"#ffffff":rc,OL)});
+ const [x,y]=ISO(u,v,z+hh+11);s+=`<circle cx="${x}" cy="${f1(y-2)}" r="2.4" fill="#ffb520"${OL}/>`;return {svg:s+pot(),h:hh+14}}
+/* one heard term = one building on its plot; it grows hut -> shop -> tall building */
+function building(u,v,z,st,A,seed){let s="",h;const c=acc(A),roof={t:mix(A,.15),l:mix(A,-.05),r:mix(A,-.3)};
+ if(st<=1){const r=hut(u,v,z,A,seed);s+=r.svg;h=r.h}
+ else if(st===2){const w=22,d=18;h=20;s+=box(u,v,w,d,z,h,warm(WALLS[(seed>>>3)%3]),{win:{c:mix(A,.5),h:5,z:[4,12],n:7}});
+  /* striped awning on the front */
+  const aw=(k,col)=>poly([pt(u-w/2,v+d/2-k*0,z+12),pt(u+w/2,v+d/2,z+12),pt(u+w/2,v+d/2+5,z+8),pt(u-w/2,v+d/2+5,z+8)],col,OL);s+=aw(0,c.l);
+  for(let i=0;i<4;i++){const t0=-w/2+i*w/4+1,t1=t0+w/8;s+=poly([pt(u+t0,v+d/2,z+12),pt(u+t1,v+d/2,z+12),pt(u+t1,v+d/2+5,z+8),pt(u+t0,v+d/2+5,z+8)],"#ffffff")}
+  s+=box(u,v,w+2,d+2,z+h,3,warm(ROOFS[(seed>>>5)%4]),{noShadow:1,r:2});h+=3}
+ else{const w=20,d=20,H=38+(seed%3)*4;s+=box(u,v,w,d,z,H,{t:"#fbefd8",l:"#efd6b4",r:"#d4b088"},{win:{c:mix(A,.35),h:3.5,z:[6,13,20,27,34].filter(q=>q<H-4),n:6}});
+  s+=box(u,v,w-6,d-6,z+H,6,warm(ROOFS[(seed>>>5)%4]),{noShadow:1,r:2});const [x,y]=ISO(u,v,z+H+6);
+  s+=line([x,y],[x,f1(y-12)],` stroke="${NV}" stroke-width="1.4"`)+`<path d="${star(x,f1(y-15),4.5)}" fill="#ffb520"${OL}/>`;h=H+21}
+ return {svg:s,h}}
+/* a term with no hand-drawn object still gets a small sign with its first letter */
+function genericProp(u,v,z,A,t){const [x,y]=ISO(u,v,z);const ch=(t.n.match(/[A-Za-z0-9]/)||[t.n[0]])[0];
+ const s=shadowE(u,v,z,7)+line([x,y],[x,f1(y-14)],` stroke="${NV}" stroke-width="1.6"`)+`<rect x="${f1(x-10)}" y="${f1(y-34)}" width="20" height="20" rx="6" fill="${A}"${OL}/><text x="${x}" y="${f1(y-19.5)}" text-anchor="middle" font-size="12" font-weight="900" fill="#fff">${esc(ch)}</text>`;
+ return {svg:s,h:36}}
+/* stable plot order: earliest heard first, then list order */
+function termOrder(list){return list.slice().sort((a,b)=>firstD(a).localeCompare(firstD(b))||T.indexOf(a)-T.indexOf(b))}
+/* pick n plots from candidate points: nearest to the landmark first, kept apart by gap */
+function allocPlots(cands,n,anchor,gap){const out=[];const cs=cands.slice().sort((p,q)=>Math.hypot(p[0]-anchor[0],p[1]-anchor[1])-Math.hypot(q[0]-anchor[0],q[1]-anchor[1]));
+ for(const p of cs){if(out.length>=n)break;if(out.every(q=>Math.hypot(p[0]-q[0],p[1]-q[1])>=gap))out.push(p)}return out}
+/* ===== one continent: districts packed side by side, sub-districts framed inside them ===== */
+const ORDER=["kensho","chino","takuwaeru","dodai","tsunagu","tsukuru","sec","unyo","genba"];
+const NUM=id=>String(ORDER.indexOf(id)+1).padStart(2,"0");
+/* neighbours are related: インフラ in the middle under everything, AI between 開発手法と検証 and 顧客の現場 */
+const GRID=[["sec","tsunagu","unyo"],["takuwaeru","dodai","tsukuru"],["genba","chino","kensho"]];
+const HEAD={kensho:"進め方と、確かめ方。",chino:"LLMとエージェント。",takuwaeru:"データと知識の置き場。",dodai:"道具と環境の土台。",tsukuru:"スクリプトと試作品。",
+ tsunagu:"HTTPとAPI。",genba:"課題を見つけて、伝える。",unyo:"届けたあとの見守り。",sec:"鍵と権限。"};
+const SIGSC={kensho:1,chino:1.15,takuwaeru:1.2,dodai:1,tsukuru:1.35,tsunagu:1.1,genba:1.25,unyo:1.3,sec:1.35};
+const PROPS=new Set(["sdd","kiro","ccsdd","gdd","codd","bdd","vsdd","tdd","advrev","harness","planmode","pstack","ontology","markdown"]);
+const TN=Object.fromEntries(T.map(t=>[t.id,t]));
+const OPEN=id=>T.some(t=>t.a===id);
+const COUNT=id=>T.filter(t=>t.a===id).length;
+const SUBN=Object.fromEntries(SUBS.map(s=>[s.id,s]));
+const subOf=t=>t.g&&SUBN[t.g]&&SUBN[t.g].a===t.a?t.g:null;
+const P_=64,SP=11,DP=34,GAP=10,ST=38,ZC=10,ZD=14,ZS=18,LMS=150,TPS=168;
+let LAY=null;
+function blockOf(n){const cols=n<=3?n:Math.ceil(Math.sqrt(n*1.3)),rows=Math.ceil(n/cols);return {w:cols*P_,d:rows*P_,cols,rows}}
+/* lay the blocks of one district in 1 or 2 rows, whichever is closer to square */
+function packDistrict(id){const blocks=[],ts=termOrder(T.filter(t=>t.a===id));
+ blocks.push(id==="dodai"?{k:"plaza",w:TPS,d:TPS}:{k:"mark",w:LMS,d:LMS});
+ for(const s of SUBS.filter(s=>s.a===id)){const m=ts.filter(t=>subOf(t)===s.id);if(!m.length)continue;const b=blockOf(m.length);blocks.push({k:"sub",id:s.id,terms:m,w:b.w+SP*2,d:b.d+SP*2+12,b})}
+ const loose=ts.filter(t=>!subOf(t));if(loose.length){const b=blockOf(loose.length);blocks.push({k:"loose",terms:loose,w:b.w,d:b.d,b})}
+ const opts=[];for(const r of [1,2,3]){if(r>blocks.length)continue;const rows=Array.from({length:r},()=>({bl:[],w:0,d:0}));
+  for(const b of blocks.slice().sort((x,y)=>y.w*y.d-x.w*x.d)){const row=rows.reduce((m,q)=>q.w<m.w?q:m);row.bl.push(b);row.w+=(row.bl.length>1?GAP:0)+b.w;row.d=Math.max(row.d,b.d)}
+  const w=Math.max(...rows.map(q=>q.w)),d=rows.reduce((s,q)=>s+q.d,0)+GAP*(r-1),mn=OPEN(id)?200:180;opts.push({rows,w:Math.max(w+DP*2,mn),d:Math.max(d+DP*2,mn)})}
+ return {id,blocks,opts}}
+function layout(){const D={},ids=GRID.flat();for(const id of ids)D[id]=packDistrict(id);
+ /* try every mix of 1, 2 or 3 rows per district and keep the most compact continent */
+ let best=null;const pick=new Array(ids.length).fill(0);
+ const evalPick=()=>{const g=id=>D[id].opts[pick[ids.indexOf(id)]];const rowW=GRID.map(r=>r.reduce((s,id)=>s+g(id).w,0)+ST*(r.length-1)),Wc=Math.max(...rowW);
+  const Dc=GRID.reduce((s,r)=>s+Math.max(...r.map(id=>g(id).d)),0)+ST*(GRID.length-1);const used=ids.reduce((s,id)=>s+g(id).w*g(id).d,0);
+  return Wc*Dc/used*(1+.6*Math.abs(Math.log(Wc/Dc)))};
+ const rec=i=>{if(i===ids.length){const sc=evalPick();if(!best||sc<best.sc-1e-9)best={sc,p:pick.slice()};return}for(let k=0;k<D[ids[i]].opts.length;k++){pick[i]=k;rec(i+1)}};rec(0);
+ ids.forEach((id,i)=>{const o=D[id].opts[best.p[i]];D[id].rows=o.rows;D[id].w=o.w;D[id].d=o.d});
+ const rowW=GRID.map(r=>r.reduce((s,id)=>s+D[id].w,0)+ST*(r.length-1)),Wc=Math.max(...rowW);let v=0;
+ GRID.forEach((r,ri)=>{const dep=Math.max(...r.map(id=>D[id].d)),extra=Wc-rowW[ri],sw=r.reduce((s,id)=>s+D[id].w,0);let u=0;
+  for(const id of r){const x=D[id];x.W=x.w+extra*x.w/sw;x.D=dep;x.u0=u;x.v0=v;u+=x.W+ST}v+=dep+ST});
+ /* place the blocks inside each district, centred, and give every term its plot */
+ const plots={},subs={},marks={};
+ for(const id in D){const x=D[id],cu=x.u0+x.W/2,cv=x.v0+x.D/2;let vv=cv-(x.rows.reduce((s,q)=>s+q.d,0)+GAP*(x.rows.length-1))/2;
+  for(const row of x.rows){let uu=cu-row.w/2;for(const b of row.bl){b.u0=uu;b.v0=vv+(row.d-b.d)/2;uu+=b.w+GAP;
+    if(b.k==="mark"||b.k==="plaza")marks[id]={u:b.u0+b.w/2,v:b.v0+b.d/2,k:b.k};
+    if(b.k==="sub")subs[b.id]={id:b.id,a:id,u0:b.u0,v0:b.v0,W:b.w,D:b.d,n:b.terms.length};
+    if(b.terms){const o=b.k==="sub"?[b.u0+SP,b.v0+SP+12]:[b.u0,b.v0];b.terms.forEach((t,i)=>{const c=i%b.b.cols,r=Math.floor(i/b.b.cols);
+     plots[t.id]={u:o[0]+(c+.5)*P_,v:o[1]+(r+.5)*P_,z:b.k==="sub"?ZS:ZD,sub:b.k==="sub"?b.id:null}})}}
+   vv+=row.d+GAP}}
+ /* the tower stands at the world origin, so the view turns around it */
+ const o=marks.dodai,sh=(p,ku="u",kv="v")=>{p[ku]-=o.u;p[kv]-=o.v};const ou=o.u,ov=o.v;
+ for(const id in D){D[id].u0-=ou;D[id].v0-=ov;for(const b of D[id].blocks){if(b.u0!=null){b.u0-=ou;b.v0-=ov}}}
+ for(const k in plots){plots[k].u-=ou;plots[k].v-=ov}for(const k in subs){subs[k].u0-=ou;subs[k].v0-=ov}for(const k in marks){marks[k].u-=ou;marks[k].v-=ov}
+ const H={u0:-ou-ST/2,v0:-ov-ST/2,W:Wc+ST,D:v-ST+ST};
+ LAY={D,plots,subs,marks,H};tiles();return LAY}
+/* ---------- tiles: every district is a set of square tiles that grows at its edge ---------- */
+const TS=32,ck=(i,j)=>i+","+j;
+function h01(a,i,j){return (hash(a+":"+i+":"+j)%10007)/10007}
+function cellsIn(u0,v0,u1,v1){const o=[];for(let i=Math.ceil(u0/TS-.5);(i+.5)*TS<=u1;i++)for(let j=Math.ceil(v0/TS-.5);(j+.5)*TS<=v1;j++)o.push([i,j]);return o}
+const N4=[[1,0],[-1,0],[0,1],[0,-1]];
+/* keep a set solid: no holes, no tiles touching only at a corner */
+function solid(set,all){const inA=new Set(all.map(([i,j])=>ck(i,j)));const out=new Set();const st=[];
+ for(const [i,j] of all){const k=ck(i,j);if(set.has(k))continue;if(N4.some(([a,b])=>!inA.has(ck(i+a,j+b)))){out.add(k);st.push([i,j])}}
+ while(st.length){const [i,j]=st.pop();for(const [a,b] of N4){const k=ck(i+a,j+b);if(inA.has(k)&&!set.has(k)&&!out.has(k)){out.add(k);st.push([i+a,j+b])}}}
+ for(const [i,j] of all){const k=ck(i,j);if(!set.has(k)&&!out.has(k))set.add(k)}
+ for(let pass=0;pass<3;pass++)for(const k of [...set]){const [i,j]=k.split(",").map(Number);
+  for(const [a,b] of [[1,1],[1,-1]]){if(set.has(ck(i+a,j+b))&&!set.has(ck(i+a,j))&&!set.has(ck(i,j+b))){const c=inA.has(ck(i+a,j))?ck(i+a,j):ck(i,j+b);set.add(c)}}}
+ return set}
+/* outline of a solid tile set, as one loop of world points */
+function outline(set){const E=new Map();const add=(a,b)=>{E.set(a.join(","),b)};
+ for(const k of set){const [i,j]=k.split(",").map(Number);
+  if(!set.has(ck(i,j-1)))add([i,j],[i+1,j]);if(!set.has(ck(i+1,j)))add([i+1,j],[i+1,j+1]);
+  if(!set.has(ck(i,j+1)))add([i+1,j+1],[i,j+1]);if(!set.has(ck(i-1,j)))add([i,j+1],[i,j])}
+ let best=[];const seen=new Set();
+ for(const [k0] of E){if(seen.has(k0))continue;const loop=[];let k=k0;while(!seen.has(k)&&E.has(k)){seen.add(k);const p=k.split(",").map(Number);loop.push(p);k=E.get(k).join(",")}
+  if(loop.length>best.length)best=loop}
+ const o=best.filter((p,i)=>{const a=best[(i-1+best.length)%best.length],b=best[(i+1)%best.length];return !((a[0]===p[0]&&p[0]===b[0])||(a[1]===p[1]&&p[1]===b[1]))});
+ return o.map(([i,j])=>[i*TS,j*TS])}
+function tiles(){const L=LAY;
+ for(const id in L.D){const x=L.D[id],n=COUNT(id),all=cellsIn(x.u0,x.v0,x.u0+x.W,x.v0+x.D),set=new Set();
+  for(const b of x.blocks)if(b.u0!=null)for(const [i,j] of all){const cu=i*TS,cv=j*TS;if(cu<b.u0+b.w+4&&cu+TS>b.u0-4&&cv<b.v0+b.d+4&&cv+TS>b.v0-4)set.add(ck(i,j))}
+  /* the more terms, the more edge tiles join; the same tiles stay, new ones are added */
+  const p=OPEN(id)?Math.min(.82,.3+.06*n):.22;
+  for(let pass=0;pass<5;pass++)for(const [i,j] of all){const k=ck(i,j);if(set.has(k))continue;if(N4.some(([a,b])=>set.has(ck(i+a,j+b)))&&h01(id,i,j)<p-pass*.04)set.add(k)}
+  solid(set,all);x.cells=set;x.loop=outline(set);x.free=all.filter(([i,j])=>!set.has(ck(i,j))&&N4.some(([a,b])=>set.has(ck(i+a,j+b))))}
+ /* the continent: the city, a belt of open land round it and a ragged coast */
+ const H=L.H,B=TS*2.2,all=cellsIn(H.u0-B,H.v0-B,H.u0+H.W+B,H.v0+H.D+B),set=new Set();
+ const dOut=(i,j)=>{const cu=(i+.5)*TS,cv=(j+.5)*TS;return Math.max(H.u0-cu,cu-H.u0-H.W,H.v0-cv,cv-H.v0-H.D,0)/TS};
+ for(const [i,j] of all){const d=dOut(i,j);if(d<.9||(d<1.8&&h01("c",i,j)<.75)||(d<2.4&&h01("c",i,j)<.3))set.add(ck(i,j))}
+ /* keep only land joined to the middle */
+ const conn=new Set(),st=[[0,0]];conn.add(ck(0,0));while(st.length){const [i,j]=st.pop();for(const [a,b] of N4){const k=ck(i+a,j+b);if(set.has(k)&&!conn.has(k)){conn.add(k);st.push([i+a,j+b])}}}
+ solid(conn,all);L.land=conn;L.coast=outline(conn);
+ /* small islands of land nobody has explored yet, just off the coast */
+ const isl=[];const far=cellsIn(H.u0-B-TS*3,H.v0-B-TS*3,H.u0+H.W+B+TS*3,H.v0+H.D+B+TS*3);
+ for(const [i,j] of far){const d=dOut(i,j);if(d>3&&d<4.4&&h01("i",i,j)<.06&&!isl.some(q=>Math.hypot(q[0]-i,q[1]-j)<5)){const s2=new Set([ck(i,j)]);if(h01("j",i,j)<.6)s2.add(ck(i+1,j));if(h01("k",i,j)<.5)s2.add(ck(i,j+1));isl.push([i,j,s2])}}
+ L.isles=isl.map(q=>q[2]);
+ let u0=1e9,v0=1e9,u1=-1e9,v1=-1e9;for(const s2 of [conn])for(const k of s2){const [i,j]=k.split(",").map(Number);u0=Math.min(u0,i*TS);v0=Math.min(v0,j*TS);u1=Math.max(u1,(i+1)*TS);v1=Math.max(v1,(j+1)*TS)}
+ L.C={u0,v0,W:u1-u0,D:v1-v0}}
+const inCells=(set,u,v)=>set.has(ck(Math.floor(u/TS),Math.floor(v/TS)));
+function seams(set,z,inset=1.6){let d="";for(const k of set){const [i,j]=k.split(",").map(Number);const a=i*TS+inset,b=j*TS+inset,c=(i+1)*TS-inset,e=(j+1)*TS-inset;d+=`M${pt(a,b,z)}L${pt(c,b,z)}L${pt(c,e,z)}L${pt(a,e,z)}Z`}return d}
+/* ---------- streets and glowing roads between districts ---------- */
+function ringOf(x){const h=ST/2;return [x.u0-h,x.v0-h,x.u0+x.W+h,x.v0+x.D+h]}
+function streetSegs(){const segs=[];for(const id in LAY.D){const [a,b,c,d]=ringOf(LAY.D[id]);segs.push([a,b,c,b],[c,b,c,d],[a,d,c,d],[a,b,a,d])}return segs}
+function exitPt(id,p){const [a,b,c,d]=ringOf(LAY.D[id]);const opts=[[p.u,b,p.v-b],[p.u,d,d-p.v],[a,p.v,p.u-a],[c,p.v,c-p.u]];opts.sort((x,y)=>x[2]-y[2]);return [opts[0][0],opts[0][1]]}
+function route(A,B){const segs=streetSegs(),ea=exitPt(TN[A].a,LAY.plots[A]),eb=exitPt(TN[B].a,LAY.plots[B]);
+ const key=p=>f1(p[0])+","+f1(p[1]);const pts=new Map();const addP=p=>pts.set(key(p),p);
+ for(const s of segs){addP([s[0],s[1]]);addP([s[2],s[3]])}addP(ea);addP(eb);
+ for(const s of segs)for(const t of segs){const h1=s[1]===s[3],h2=t[1]===t[3];if(h1===h2)continue;const H=h1?s:t,V=h1?t:s;
+  const x=V[0],y=H[1];if(x>=Math.min(H[0],H[2])-.01&&x<=Math.max(H[0],H[2])+.01&&y>=Math.min(V[1],V[3])-.01&&y<=Math.max(V[1],V[3])+.01)addP([x,y])}
+ const adj=new Map();const link=(p,q)=>{const a=key(p),b=key(q),w=Math.hypot(p[0]-q[0],p[1]-q[1]);if(w<.01)return;(adj.get(a)||adj.set(a,[]).get(a)).push([b,w]);(adj.get(b)||adj.set(b,[]).get(b)).push([a,w])};
+ for(const s of segs){const h=s[1]===s[3];const on=[...pts.values()].filter(p=>h?Math.abs(p[1]-s[1])<.01&&p[0]>=Math.min(s[0],s[2])-.01&&p[0]<=Math.max(s[0],s[2])+.01:Math.abs(p[0]-s[0])<.01&&p[1]>=Math.min(s[1],s[3])-.01&&p[1]<=Math.max(s[1],s[3])+.01);
+  on.sort((p,q)=>h?p[0]-q[0]:p[1]-q[1]);for(let i=1;i<on.length;i++)link(on[i-1],on[i])}
+ const dist=new Map([[key(ea),0]]),prev=new Map(),done=new Set();
+ while(true){let cur=null,cd=1e18;for(const [k,d] of dist)if(!done.has(k)&&d<cd){cd=d;cur=k}if(cur===null||cur===key(eb))break;done.add(cur);
+  for(const [n,w] of adj.get(cur)||[]){const nd=cd+w+.5;if(nd<(dist.get(n)??1e18)){dist.set(n,nd);prev.set(n,cur)}}}
+ const path=[];let k=key(eb);if(!prev.has(k)&&k!==key(ea))return null;while(k){path.unshift(pts.get(k));k=prev.get(k)}
+ const pa=LAY.plots[A],pb=LAY.plots[B];return [[pa.u,pa.v],...path,[pb.u,pb.v]]}
+function roadsSvg(sel){const cross=R.filter(([a,b])=>TN[a]&&TN[b]&&TN[a].a!==TN[b].a);let s="";
+ cross.forEach(([a,b,k],i)=>{const p=route(a,b);if(!p)return;const off=(i-(cross.length-1)/2)*3.2,on=sel&&(sel===a||sel===b);
+  const pts=p.map(([u,v],j)=>{const end=j===0||j===p.length-1;return pt(u+(end?0:off),v+(end?0:off),ZC+1)}).join(" ");
+  /* a main avenue: grey asphalt with a white centre line; the selected term's avenues get a warm edge */
+  if(on)s+=`<polyline points="${pts}" fill="none" stroke="#ff8a3d" stroke-width="15" stroke-linejoin="round" stroke-linecap="round" opacity=".45"/>`;
+  s+=`<polyline points="${pts}" fill="none" stroke="#6f7884" stroke-width="${on?11.5:10}" stroke-linejoin="round" stroke-linecap="round"/>`+
+   `<polyline points="${pts}" fill="none" stroke="#9aa3ae" stroke-width="${on?9:7.6}" stroke-linejoin="round" stroke-linecap="round"/>`+
+   `<polyline points="${pts}" fill="none" stroke="#ffffff" stroke-width="1.3" stroke-dasharray="5 5" stroke-linejoin="round" opacity="${sel&&!on?.6:.95}"/>`});
+ return s}
+/* ---------- drawing ---------- */
+const KINDC={isa:"#ff4fa3",pre:"#f59e0b",tool:"#3b82f6",part:"#10b981",near:"#7f95bb"};
+function rectO(u0,v0,w,d,r){return rrect(u0,v0,w,d,r,3)}
+function slab(x,z0,z1,top,edge,frame,dash){const o=rectO(x.u0,x.v0,x.W,x.D,10);let s=prism(o,z0,z1-z0,{t:top,l:edge.l,r:edge.r});
+ const i=rectO(x.u0+5,x.v0+5,x.W-10,x.D-10,7);s+=`<polygon points="${i.map(p=>pt(p[0],p[1],z1)).join(" ")}" fill="none" stroke="${frame}" stroke-width="2"${dash?` stroke-dasharray="6 4"`:""} stroke-linejoin="round"/>`;return s}
+const GR={t:"#a8d98b",l:"#d6ad78",r:"#b8874f"},GRL="#bfe5a3";
+/* the harbour: belt cells beside the customer district's outer side turn into water */
+function harbour(){const L=LAY,H=L.H,g=L.D.genba;if(!g)return new Set();const out=new Set();
+ for(const k of L.land){const [i,j]=k.split(",").map(Number);const cu=(i+.5)*TS,cv=(j+.5)*TS;if(cu<H.u0-4&&cv>g.v0+g.D*.2&&cv<g.v0+g.D*.95)out.add(k)}return out}
+function streetQuads(){let d="",t="";const w=ST*.78;for(const sg of streetSegs()){const [a,b,c,e]=sg;let q;
+  if(Math.abs(b-e)<.1){const u0=Math.min(a,c)-w/2,u1=Math.max(a,c)+w/2;q=[[u0,b-w/2],[u1,b-w/2],[u1,b+w/2],[u0,b+w/2]];
+   for(let u=u0+10;u<u1-4;u+=14)t+=`M${pt(u,b-w/2+2,ZC)}L${pt(u,b+w/2-2,ZC)}`}
+  else{const v0=Math.min(b,e)-w/2,v1=Math.max(b,e)+w/2;q=[[a-w/2,v0],[a+w/2,v0],[a+w/2,v1],[a-w/2,v1]];
+   for(let v=v0+10;v<v1-4;v+=14)t+=`M${pt(a-w/2+2,v,ZC)}L${pt(a+w/2-2,v,ZC)}`}
+  d+=`M${q.map(p=>pt(p[0],p[1],ZC)).join("L")}Z`}
+ return `<path d="${d}" fill="#eadfc6" stroke="#eadfc6" stroke-width="1"/><path d="${t}" fill="none" stroke="#d3c4a3" stroke-width=".8"/>`}
+function continentSvg(){const L=LAY,o=L.coast;let s="";
+ /* unexplored islands first, low and grassy */
+ for(const is of L.isles){const lo=outline(is);s+=shadowO(lo,-8,8,.14)+prism(lo,-8,13,{t:"#c8e9b0",l:GR.l,r:GR.r})+`<path d="${seams(is,5,4)}" fill="none" stroke="#9fcf86" stroke-width="1" stroke-dasharray="3 3"/>`}
+ s+=shadowO(o,-18,10,.18)+prism(o,-18,ZC+18,GR);
+ /* the open belt outside the city: meadow nobody has built on yet */
+ const H=L.H,hb=harbour(),belt=new Set([...L.land].filter(k=>{if(hb.has(k))return false;const [i,j]=k.split(",").map(Number);const cu=(i+.5)*TS,cv=(j+.5)*TS;return cu<H.u0-4||cu>H.u0+H.W+4||cv<H.v0-4||cv>H.v0+H.D+4}));
+ s+=`<path d="${seams(belt,ZC,0)}" fill="${GRL}" stroke="${GRL}" stroke-width=".6"/>`;
+ let fl="";for(const k of belt){const [i,j]=k.split(",").map(Number);if(h01("fl",i,j)<.5)continue;const [x,y]=ISO((i+.3+h01("a",i,j)*.4)*TS,(j+.3+h01("b",i,j)*.4)*TS,ZC);fl+=`<circle cx="${x}" cy="${y}" r="1.8" fill="${["#ff8fab","#ffd23f","#ffffff"][Math.floor(h01("c",i,j)*3)]}"/>`}
+ s+=fl;
+ if(hb.size){s+=`<path d="${seams(hb,ZC-3,0)}" fill="#6fc3ee" stroke="#5ab0de" stroke-width=".8"/>`;let wv="";for(const k of hb){const [i,j]=k.split(",").map(Number);const [x,y]=ISO((i+.5)*TS,(j+.5)*TS,ZC-3);wv+=`M${f1(x-7)} ${y} q3.5 -2.5 7 0 t7 0`}
+  s+=`<path class="float" d="${wv}" fill="none" stroke="#ffffff" stroke-width="1.2" opacity=".8"/>`;
+  /* a wooden pier and a little sailing boat */
+  const ks=[...hb].map(k=>k.split(",").map(Number)).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const mid=ks[Math.floor(ks.length/2)];
+  const pu=(mid[0]+1)*TS,pv=(mid[1]+.5)*TS;s+=prism(rrect(pu-26,pv-5,26,10,1,1),ZC-1,2,{t:"#c99a62",l:"#b38450",r:"#94683a"});
+  const [bx,by]=ISO(pu-38,pv+14,ZC-3);s+=`<g class="float"><path d="M${f1(bx-11)} ${f1(by-3)} L${f1(bx+11)} ${f1(by-3)} L${f1(bx+7)} ${f1(by+3)} L${f1(bx-7)} ${f1(by+3)}Z" fill="#ff6a4d"${OL}/><path d="M${bx} ${f1(by-4)} L${bx} ${f1(by-22)} L${f1(bx+9)} ${f1(by-6)}Z" fill="#ffffff"${OL}/></g>`}
+ return s+streetQuads()}
+function districtSvg(id){const x=LAY.D[id],A=ACC[id],op=OPEN(id);let s="";
+ /* lots the district can still grow into: dashed patches of bare earth beside its edge */
+ let lots="";for(const [i,j] of x.free){const a=i*TS+4,b=j*TS+4,c=(i+1)*TS-4,e=(j+1)*TS-4;lots+=`M${pt(a,b,ZC)}L${pt(c,b,ZC)}L${pt(c,e,ZC)}L${pt(a,e,ZC)}Z`}
+ if(lots)s+=`<path d="${lots}" fill="#e3cfa6" stroke="#b9996a" stroke-width="1" stroke-dasharray="4 3" opacity=".85"/>`;
+ const o=x.loop,top=op?lerp("#f6eedb",A,.13):"#cdeab6";
+ s+=shadowO(o,ZC,3,.1)+prism(o,ZC,ZD-ZC,{t:top,l:op?lerp("#dcc49a",A,.12):"#b9d99f",r:op?lerp("#bf9f70",A,.12):"#9cc282"});
+ s+=`<path d="${seams(x.cells,ZD)}" fill="none" stroke="${op?lerp("#e2d3b2",A,.16):"#b7db9c"}" stroke-width=".8"/>`;
+ const ring=o.map(p=>pt(p[0],p[1],ZD)).join(" ");
+ /* a low hedge round an open district, a little wooden fence round an empty one */
+ if(op)s+=`<polygon points="${ring}" fill="none" stroke="#4f9a4f" stroke-width="5" stroke-linejoin="round"/><polygon points="${ring}" fill="none" stroke="#86cf72" stroke-width="2.4" stroke-linejoin="round" transform="translate(0 -1.6)"/>`;
+ else s+=`<polygon points="${ring}" fill="none" stroke="#a9845a" stroke-width="1.6" stroke-dasharray="2 4" stroke-linejoin="round"/><polygon points="${ring}" fill="none" stroke="#c9a575" stroke-width="1" stroke-linejoin="round" transform="translate(0 -3)"/>`;
+ return s}
+/* a sub-district sits inside a low stone wall */
+function subSvg(x){const A=ACC[x.a];const o=rectO(x.u0,x.v0,x.W,x.D,10);let s=prism(o,ZD,ZS-ZD,{t:lerp("#fbf4e4",A,.12),l:"#cbb894",r:"#a8946e"});
+ const i=rectO(x.u0+3,x.v0+3,x.W-6,x.D-6,8),ring=i.map(p=>pt(p[0],p[1],ZS)).join(" ");
+ s+=`<polygon points="${ring}" fill="none" stroke="#9c8a69" stroke-width="4" stroke-linejoin="round"/><polygon points="${ring}" fill="none" stroke="#efe4cb" stroke-width="2" stroke-dasharray="7 2" stroke-linejoin="round" transform="translate(0 -1.8)"/>`;return s}
+/* one term: its building (grows with encounters) and, beside it, its little object */
+function termItem(t){const p=LAY.plots[t.id],A=ACC[t.a],st=STAGE(t);const bu=p.u-9,bv=p.v+9,b=building(bu,bv,p.z,st,A,hash(t.id));
+ const pu=p.u+14,pv=p.v-8,art=propArt(t.id,pu,pv,p.z)||genericProp(pu,pv,p.z,A,t);const [ax,ay]=ISO(pu,pv,p.z);const K=.95;
+ const artS=`<g transform="translate(${ax} ${ay}) scale(${K}) translate(${-ax} ${-ay})">${art.svg}</g>`;
+ const [bx,by]=ISO(bu,bv,p.z),[cx,cy]=ISO(p.u,p.v,p.z),topY=Math.min(by-b.h,ay-art.h*K);
+ let s=`<g class="pr" data-term="${t.id}">`;const parts=[{d:DEP(pu,pv),s:artS},{d:DEP(bu,bv),s:b.svg}].sort((a,c)=>a.d-c.d);for(const q of parts)s+=q.s;
+ if(isNew(t))s+=`<ellipse class="ring" cx="${cx}" cy="${cy}" rx="26" ry="13" fill="none" stroke="#ffb520" stroke-width="2.4"/>`;
+ return {id:t.id,d:DEP(p.u,p.v),svg:s+"</g>",top:[cx,f1(topY-4)],base:[cx,cy]}}
+function tower(){const H=TOWERH();let s="";
+ s+=shadowE(0,0,ZD,92,.12)+cyl(0,0,92,ZD,6,"#efe3c8",{fill:"#d8c29a"});
+ const [x,y]=ISO(0,0,ZD+6);s+=`<ellipse cx="${x}" cy="${y}" rx="68" ry="34" fill="#a8d98b" stroke="#4f9a4f" stroke-width="2"/>`;
+ let fl="";for(let k=0;k<22;k++){const a=k/22*2*Math.PI;fl+=`<circle cx="${f1(x+Math.cos(a)*60)}" cy="${f1(y+Math.sin(a)*30)}" r="2.6" fill="${["#ff6f91","#ffd23f","#ffffff","#ff9f43"][k%4]}"/>`}s+=fl;
+ const z0=ZD+6;s+=cyl(0,0,36,z0,12,"#e9dcc0",{fill:"#cdb68c"});const nb=Math.max(1,Math.floor(T.length/5)+1),band=[];for(let i=0;i<nb;i++)band.push([16+i*(H-26)/nb,4,"#f2e2bd"]);
+ s+=cyl(0,0,30,z0+12,H,"#4a5fae",{grad:"cylN",band});
+ /* the clock on the front of the shaft */
+ const [cx,cyy]=ISO(0,0,z0+12+H-18);const ccy=f1(cyy+12);s+=`<circle cx="${cx}" cy="${ccy}" r="12" fill="#fffaf0"${OL}/><path d="M${cx} ${ccy} L${cx} ${f1(ccy-8)} M${cx} ${ccy} L${f1(cx+6)} ${f1(+ccy+2)}" stroke="${NV}" stroke-width="1.8" stroke-linecap="round"/><circle cx="${cx}" cy="${ccy}" r="1.6" fill="#e2553f"/>`;
+ s+=cyl(0,0,40,z0+12+H,9,"#f2e2bd",{fill:"#d9c193"})+cyl(0,0,27,z0+21+H,18,"#4a5fae",{grad:"cylN",band:[[6,6,"#ffd98a"]]})+cyl(0,0,46,z0+39+H,6,"#f2e2bd",{fill:"#d9c193"});
+ /* a pointed roof; the eye looks out from above it */
+ const [ex,ey]=ISO(0,0,z0+45+H),ap=f1(ey-44);s+=`<path d="M${f1(ex-46)} ${ey} L${ex} ${ap} L${ex} ${f1(ey+23)} A46 23 0 0 1 ${f1(ex-46)} ${ey}Z" fill="#e2553f"${OL}/><path d="M${ex} ${ap} L${f1(ex+46)} ${ey} A46 23 0 0 1 ${ex} ${f1(ey+23)}Z" fill="#c2412f"${OL}/>`;
+ const cy=f1(ey-70);
+ s+=`<g class="float"><circle cx="${ex}" cy="${cy}" r="21" fill="#ffffff"${OL}/><path d="M${f1(ex-12.5)} ${cy} Q${ex} ${f1(cy-11)} ${f1(ex+12.5)} ${cy} Q${ex} ${f1(cy+11)} ${f1(ex-12.5)} ${cy}Z" fill="#ffffff" stroke="${NV}" stroke-width="2.2"/><circle cx="${ex}" cy="${cy}" r="4.8" fill="${NV}"/><circle cx="${f1(ex+1.6)}" cy="${f1(cy-1.6)}" r="1.5" fill="#fff"/></g>`;
+ return {d:0,svg:`<g data-tower="1">${s}</g>`,top:[ex,f1(cy-24)],base:[x,y]}}
+function floorSvg(){const C=LAY.C;let s="";const pts=[[-.08,.15],[.2,-.1],[.62,-.12],[1.08,.25],[1.1,.7],[.85,1.1],[.35,1.12],[-.1,.78],[.5,1.25],[-.15,.45]];
+ pts.forEach(([a,b],k)=>{const [x,y]=ISO(C.u0+C.W*a,C.v0+C.D*b,-60-30*(k%3)),r=34+18*((k*7)%3);
+  s+=`<g class="float" style="animation-delay:-${k*.7}s" opacity=".9"><ellipse cx="${x}" cy="${y}" rx="${r*1.8}" ry="${r*.7}" fill="#ffffff"/><ellipse cx="${f1(x-r*.5)}" cy="${f1(y-r*.45)}" rx="${r}" ry="${r*.62}" fill="#ffffff"/><ellipse cx="${f1(x+r*.55)}" cy="${f1(y-r*.3)}" rx="${r*.8}" ry="${r*.5}" fill="#ffffff"/></g>`});
+ return s}
+function fogSvg(id){const x=LAY.D[id];let s="";let seed=hash("fog"+id);const rnd=()=>{seed=(seed*1103515245+12345)>>>0;return (seed>>>8)/16777216};
+ const cu=x.u0+x.W/2,cv=x.v0+x.D/2,cn=[[-.36,-.36],[.36,-.3],[-.3,.38]];for(let k=0;k<3;k++){const [px,py]=ISO(cu+cn[k][0]*x.W+(rnd()-.5)*12,cv+cn[k][1]*x.D+(rnd()-.5)*12,ZD+30+rnd()*14),r=11+rnd()*6;
+  s+=`<g class="float" style="animation-delay:-${f1(rnd()*3)}s"><ellipse cx="${px}" cy="${py}" rx="${f1(r*1.6)}" ry="${f1(r*.75)}" fill="#ffffff" opacity=".9"/><ellipse cx="${f1(px-r*.45)}" cy="${f1(py-r*.38)}" rx="${f1(r*.85)}" ry="${f1(r*.62)}" fill="#ffffff" opacity=".95"/></g>`}
+ return s}
+/* free spots in a district for trees, residents and the odd small house */
+function freeSpots(id){const x=LAY.D[id],out=[];const okc=(u,v)=>inCells(x.cells,u,v)&&inCells(x.cells,u-8,v-8)&&inCells(x.cells,u+8,v+8);const busy=x.blocks.filter(b=>b.u0!=null).map(b=>[b.u0-6,b.v0-6,b.u0+b.w+6,b.v0+b.d+6]);
+ for(let u=x.u0+16;u<=x.u0+x.W-16;u+=22)for(let v=x.v0+16;v<=x.v0+x.D-16;v+=22)if(okc(u,v)&&!busy.some(q=>u>q[0]&&u<q[2]&&v>q[1]&&v<q[3]))out.push([u,v]);return out}
+function lamp(u,v,z){const [x,y]=ISO(u,v,z);return {d:DEP(u,v),svg:shadowE(u,v,z,2.5,.12)+line([x,y],[x,f1(y-17)],` stroke="${NV}" stroke-width="1.5"`)+line([x,f1(y-17)],[f1(x+4),f1(y-19)],` stroke="${NV}" stroke-width="1.3"`)+`<circle cx="${f1(x+5)}" cy="${f1(y-18)}" r="5" fill="#fff3c2" opacity=".6"/><circle cx="${f1(x+5)}" cy="${f1(y-18)}" r="2.4" fill="#ffd54a"${OL}/>`}}
+function decorItems(id){const out=[],n=COUNT(id),rk=n>=6?3:n>=3?2:n>=1?1:0,x=LAY.D[id],sp=freeSpots(id);let seed=hash("d"+id);const rnd=()=>{seed=(seed*1103515245+12345)>>>0;return (seed>>>8)/16777216};
+ const pick=()=>sp.length?sp.splice(Math.floor(rnd()*sp.length),1)[0]:null;
+ /* street lamps stand along the edge of every district, more as it grows */
+ const edge=sp.filter(([u,v])=>[[20,0],[-20,0],[0,20],[0,-20]].some(([a,b])=>!inCells(x.cells,u+a,v+b)));const nL=Math.min(edge.length,3+rk*2);
+ const NEAR=it=>({d:it.d,svg:`<g class="nd">${it.svg}</g>`});/* "nd" items show only when zoomed in */
+ for(let i=0;i<nL;i++){const p=edge[Math.floor((i+.5)*edge.length/nL)];const j=sp.indexOf(p);if(j>=0)sp.splice(j,1);const it=lamp(p[0],p[1],ZD);out.push(i%2?NEAR(it):it)}
+ const nTree=Math.min(sp.length,Math.max(4,Math.round(sp.length/(rk?5:8))));const fT=Math.max(2,Math.round(nTree/3));for(let i=0;i<nTree;i++){const p=pick();if(p){const it=tree(p[0],p[1],ZD,.8+rnd()*.25);out.push(i<fT?it:NEAR(it))}}
+ const nF=Math.min(sp.length,1+rk);for(let i=0;i<nF;i++){const p=pick();if(p){const it=flowerBed(p[0],p[1],ZD,i+n);out.push(i?NEAR(it):it)}}
+ const cs=["#3b82f6","#22c55e","#8b5cf6","#ff5f6d","#f59e0b"],nB=Math.min(9,1+n+rk);const fB=rk>=2?2:1;for(let i=0;i<nB;i++){const p=pick();if(p){const it=bot(p[0],p[1],ZD,cs[(i+n)%5],.9);out.push(i<fB?it:NEAR(it))}}
+ if(rk>=2){const p=pick();if(p)out.push({d:DEP(p[0],p[1]),svg:box(p[0],p[1],12,12,ZD,9+rk*3,W,{win:{c:mix(ACC[id],.6),h:3,z:[3],n:5}})})}
+ return out}
+/* the edge of a district: scaffolding where the next building goes, a sign on an empty lot */
+function flowerBed(u,v,z,k){const cs=["#ff6f91","#ffd23f","#ff9f43","#b07cff","#ffffff"];let s=box(u,v,14,8,z,3,{t:"#8a5a3c",l:"#b07a52",r:"#93603d"},{r:1});
+ for(let i=0;i<5;i++){const [x,y]=ISO(u-5+i*2.5,v+(i%2?-1.5:1.5),z+3);s+=`<circle cx="${x}" cy="${f1(y-1.5)}" r="1.9" fill="${cs[(i+k)%5]}" stroke="${NV}" stroke-width=".5"/>`}
+ return {d:DEP(u,v),svg:s}}
+function scaffold(u,v,z,A){let s=shadowE(u,v,z,12,.1);const w=9,H=24,c=[[-w,-w],[w,-w],[w,w],[-w,w]];const P=(k,h)=>ISO(u+c[k][0],v+c[k][1],z+h);
+ s+=box(u,v,16,16,z,3,{t:"#d9c7a3",l:"#c9b48b",r:"#b19a70"},{noShadow:1,r:1});
+ for(const h of [8,16,24])s+=`<polygon points="${[0,1,2,3].map(k=>P(k,h).join(",")).join(" ")}" fill="none" stroke="${NV}" stroke-width="1"/>`;
+ for(let k=0;k<4;k++)s+=line(P(k,0),P(k,H),` stroke="${NV}" stroke-width="1.2"`);
+ s+=line(P(0,0),P(2,16),` stroke="${NV}" stroke-width=".8" opacity=".6"`)+`<polygon points="${[P(1,16),P(2,16),P(2,17.5),P(1,17.5)].map(q=>q.join(",")).join(" ")}" fill="#ffb520"${OL}/>`;
+ const [x,y]=ISO(u+w+6,v+w+4,z);s+=`<path d="M${f1(x-3)} ${y} L${x} ${f1(y-8)} L${f1(x+3)} ${y}Z" fill="#ff8a3d"${OL}/><rect x="${f1(x-2)}" y="${f1(y-5)}" width="4" height="1.6" fill="#fff"/>`;
+ return {d:DEP(u,v),svg:s}}
+function lotSign(u,v,z,A){const [x,y]=ISO(u,v,z);return {d:DEP(u,v),svg:shadowE(u,v,z,4,.12)+line([x,y],[x,f1(y-12)],` stroke="${NV}" stroke-width="1.4"`)+`<rect x="${f1(x-8)}" y="${f1(y-22)}" width="16" height="11" rx="2.5" fill="#ffffff"${OL}/><path d="M${x} ${f1(y-20)} v7 M${f1(x-3.5)} ${f1(y-16.5)} h7" stroke="${A}" stroke-width="2" stroke-linecap="round"/>`}}
+function stake(u,v,z,A){const [x,y]=ISO(u,v,z);return {d:DEP(u,v),svg:line([x,y],[x,f1(y-16)],` stroke="${NV}" stroke-width="1.3"`)+`<path d="M${x} ${f1(y-16)} l8 3 l-8 3z" fill="${A}"${OL}/>`}}
+function edgeItems(id){const x=LAY.D[id],A=ACC[id],n=COUNT(id),out=[],fr=x.free.slice().sort((a,b)=>h01("e"+id,a[0],a[1])-h01("e"+id,b[0],b[1]));
+ const at=k=>fr[k]?[(fr[k][0]+.5)*TS,(fr[k][1]+.5)*TS]:null;
+ if(OPEN(id)){let p=at(0);if(p)out.push(scaffold(p[0],p[1],ZC,A));p=at(1);if(p)out.push(lotSign(p[0],p[1],ZC,A));if(n>=3){p=at(2);if(p)out.push(scaffold(p[0],p[1],ZC,A))}}
+ else{const p=at(0);if(p)out.push(stake(p[0],p[1],ZC,A))}
+ return out}
+/* roads that leave the city and fade out toward land nobody has explored */
+function stubsSvg(){let s="";const H=LAY.H;
+ GRID.forEach((row,r)=>row.forEach((id,c)=>{if(!OPEN(id))return;const x=LAY.D[id],[a,b,cc,d]=ringOf(x),dirs=[];
+  if(r===0)dirs.push([0,-1]);if(r===2)dirs.push([0,1]);if(c===0)dirs.push([-1,0]);if(c===2)dirs.push([1,0]);
+  const use=COUNT(id)>=3?dirs:dirs.slice(0,1);
+  use.forEach(([du,dv],k)=>{const t=.35+.3*h01("s"+id,k,0);const su=du?(du>0?cc:a):a+(cc-a)*t,sv=dv?(dv>0?d:b):b+(d-b)*t;
+   const L=TS*2.3,A=ACC[id];for(let q=0;q<6;q++){const p0=[su+du*L*q/6,sv+dv*L*q/6],p1=[su+du*L*(q+1)/6,sv+dv*L*(q+1)/6],op=1-q*.15;
+    const P=[ISO(p0[0],p0[1],ZC+1),ISO(p1[0],p1[1],ZC+1)];
+    s+=line(P[0],P[1],` stroke="#d9bd8a" stroke-width="9" opacity="${f1(op)}" stroke-linecap="round"`)+line(P[0],P[1],` stroke="#f0e0bd" stroke-width="2" stroke-dasharray="3 5" opacity="${f1(op)}"`)}})}));
+ return s}
+/* little cars driving round the streets of a town or a city */
+function carsSvg(){let s="";for(const id in LAY.D){const n=COUNT(id),k=1+(n>=3)+(n>=6);const [a,b,c,d]=ringOf(LAY.D[id]);
+  const P=[[a,b],[c,b],[c,d],[a,d],[a,b]].map(([u,v])=>ISO(u,v,ZC));const path="M"+P.map(q=>q.join(" ")).join(" L");const len=2*((c-a)+(d-b));
+  for(let i=0;i<k;i++){const col=["#ff5f6d","#2f6bff","#f59e0b"][i%3];s+=`<g${i?' class="nd"':""}><rect x="-6" y="-4.5" width="12" height="7" rx="2.5" fill="${col}" stroke="${NV}" stroke-width="1"/><rect x="-2.5" y="-7" width="6" height="3.5" rx="1.2" fill="#bfe6ff" stroke="${NV}" stroke-width=".8"/><animateMotion dur="${f1(len/22)}s" begin="-${f1(i*len/22/k)}s" repeatCount="indefinite" path="${path}"/></g>`}}
+ return s}
+function scene(opt={}){const sel=opt.sel||null;layout();let s=floorSvg()+continentSvg();const ids=Object.keys(LAY.D).sort((a,b)=>DEP(LAY.D[a].u0+LAY.D[a].W/2,LAY.D[a].v0+LAY.D[a].D/2)-DEP(LAY.D[b].u0+LAY.D[b].W/2,LAY.D[b].v0+LAY.D[b].D/2));
+ for(const id of ids)s+=districtSvg(id);
+ for(const k of Object.keys(LAY.subs).sort((a,b)=>DEP(LAY.subs[a].u0,LAY.subs[a].v0)-DEP(LAY.subs[b].u0,LAY.subs[b].v0)))s+=subSvg(LAY.subs[k]);
+ s+=stubsSvg()+roadsSvg(sel)+carsSvg();const items=[],tops={};
+ for(const id in LAY.marks){if(id==="dodai")continue;const m=LAY.marks[id];for(const it of signature(id,{u:m.u,v:m.v,top:ZD}))items.push(it)}
+ for(const t of T){const it=termItem(t);tops[t.id]=it.top;items.push(it)}
+ const tw=tower();items.push(tw);for(const id in LAY.D)items.push(...decorItems(id),...edgeItems(id));
+ items.sort((a,b)=>a.d-b.d);for(const it of items){s+=it.svg;if(sel&&it.id===sel){const [x,y]=it.base;s+=`<ellipse class="ring" cx="${x}" cy="${y}" rx="30" ry="15" fill="none" stroke="#ff6a2b" stroke-width="2.6"/>`}}
+ if(sel)for(const [a,b] of R){const o=a===sel?b:b===sel?a:null;if(o&&tops[o]){const [x,y]=termItem(TN[o]).base;s+=`<ellipse cx="${x}" cy="${y}" rx="26" ry="13" fill="none" stroke="#ff6a2b" stroke-width="1.6" stroke-dasharray="4 4" opacity=".8"/>`}}
+ for(const id in LAY.D)if(!OPEN(id))s+=fogSvg(id);
+ return {svg:s,tops,tower:tw.top}}
+function boxOf(u0,v0,W,D,z,up=30){const cs=[[u0,v0],[u0+W,v0],[u0+W,v0+D],[u0,v0+D]].map(([u,v])=>ISO(u,v,z));const xs=cs.map(c=>c[0]),ys=cs.map(c=>c[1]);return [Math.min(...xs),Math.min(...ys)-up,Math.max(...xs),Math.max(...ys)+8]}
+function districtBox(id){const x=LAY.D[id];return boxOf(x.u0,x.v0,x.W,x.D,ZD,id==="dodai"?TOWERH()+120:70)}
+function zoomBox(id){const b=districtBox(id),w=b[2]-b[0],h=b[3]-b[1];return [b[0]-w*.05,b[1]-h*.04,b[2]+w*.05,b[3]+h*.04]}
+function worldBox(){const C=LAY.C;const b=boxOf(C.u0,C.v0,C.W,C.D,ZC,0);const tw=ISO(0,0,ZD+60+TOWERH()+60);return [b[0],Math.min(b[1],tw[1]-30),b[2],b[3]+10]}
+function hitSvg(){let s="";for(const id in LAY.D){const x=LAY.D[id];s+=`<polygon class="hit" data-area="${id}" points="${[[x.u0,x.v0],[x.u0+x.W,x.v0],[x.u0+x.W,x.v0+x.D],[x.u0,x.v0+x.D]].map(([u,v])=>pt(u,v,ZD)).join(" ")}"/>`}return s}
+/* ---------- labels: white pills placed in screen px so they never overlap ---------- */
+let _ctx=null;
+function textW(s,px,wt=800){if(typeof document!=="undefined"&&document.createElement){try{_ctx=_ctx||document.createElement("canvas").getContext("2d");if(_ctx){_ctx.font=`${wt} ${px}px "Noto Sans JP","Hiragino Sans",sans-serif`;return _ctx.measureText(s).width}}catch(e){}}
+ let w=0;for(const ch of s)w+=/[ -~]/.test(ch)?px*.6:px*1.02;return w}
+function corners(u0,v0,W,D,z){return [[u0,v0],[u0+W,v0],[u0+W,v0+D],[u0,v0+D]].map(([u,v])=>ISO(u,v,z))}
+function topCorner(u0,v0,W,D,z){return corners(u0,v0,W,D,z).reduce((m,c)=>c[1]<m[1]?c:m)}
+function botCorner(u0,v0,W,D,z){return corners(u0,v0,W,D,z).reduce((m,c)=>c[1]>m[1]?c:m)}
+function leftCorner(u0,v0,W,D,z){return corners(u0,v0,W,D,z).reduce((m,c)=>c[0]<m[0]?c:m)}
+function labels(cam,Wpx,o){const k=cam[2]/Wpx,list=[],taken=(o.block||[]).slice();const sel=o.sel,area=o.area,tops=o.tops,small=Wpx<560;
+ const ov=r=>taken.some(q=>r[0]<q[2]&&r[2]>q[0]&&r[1]<q[3]&&r[3]>q[1]);
+ const inCam=r=>r[0]>=cam[0]+4*k&&r[2]<=cam[0]+cam[2]-4*k&&r[1]>=cam[1]+4*k&&r[3]<=cam[1]+cam[3]-4*k;
+ const ovw=o.far!==undefined?o.far:(!area&&!sel),fs=small?(ovw?{d:9.5,s:9,t:9}:{d:10.5,s:9,t:9.5}):(ovw?{d:10.5,s:10,t:10}:{d:13,s:11,t:11.5});const want=[];const lite=ovw;
+ /* keep every building's footprint free, so a pill never sits on a house */
+ if(o.foot)for(const r of o.foot)taken.push(r);
+ if(o.tower){const b=ISO(0,0,ZD);taken.push([o.tower[0]-46,o.tower[1]+2,o.tower[0]+46,b[1]-10])}
+ if(!lite&&(!area||area==="dodai"))want.push({kind:"tower",id:"tower",x:o.tower[0],y:o.tower[1],t:"拠点",sub:`聞いた語 ${T.length}`,px:fs.d,pri:lite?3.5:1});
+ for(const id of ORDER){const x=LAY.D[id],foc=area===id,c=foc?botCorner(x.u0,x.v0,x.W,x.D,ZC):lite?ISO(x.u0+x.W*.62,x.v0+x.D*.62,ZD):area?ISO(x.u0+x.W/2,x.v0+x.D/2,ZD):topCorner(x.u0,x.v0,x.W,x.D,ZD),op=OPEN(id);
+  want.push({kind:"dist",id,lite,near:!!area&&!foc,x:c[0],y:foc?c[1]+8*k:lite?c[1]+5*k:c[1],t:AREAN[id],below:foc,sub:op&&!lite?RANK(COUNT(id)):"",px:area===id&&!small?fs.d+2:lite&&!op?fs.d*.85:fs.d,pri:area===id?-2:area?6:op?2:3,fog:!op,inside:1})}
+ if(!lite)for(const sid in LAY.subs){const s=LAY.subs[sid];if(area&&s.a!==area)continue;const c=leftCorner(s.u0,s.v0,s.W,s.D,ZS);want.push({kind:"sub",id:sid,a:s.a,x:c[0],y:c[1],t:SUBN[sid].n,px:fs.s,pri:4,side:1})}
+ for(const id in tops){if(lite&&sel!==id)continue;if(area&&TN[id].a!==area&&sel!==id)continue;const p=tops[id];want.push({kind:"term",id,x:p[0],y:p[1],t:TN[id].n,px:fs.t,pri:sel===id?-3:5})}
+ want.sort((a,b)=>a.pri-b.pri);
+ for(const w of want){const px=w.px,dist=w.kind==="dist",sub=w.kind==="sub",pad=lite?6:dist?9:7;
+  let tw=textW(w.t,px)+(dist&&!w.lite?px*1.75:0)+(sub?px*.9:0);if(w.sub&&w.kind!=="tower")tw+=textW(w.sub,px*.82,700)+px*.7;
+  const tw2=w.kind==="tower"?Math.max(textW(w.t,px)+px,textW(w.sub,px*.8,700)):0;
+  const bw=(Math.max(tw,tw2)+pad*2)*k,bh=(w.kind==="tower"?px*2.3+8:px+(dist?12:9))*k;
+  const cands=w.below?[[0,0],[.4,0],[-.4,0],[0,-1.2]]:w.side?[[-.5,-.5],[-.5,-1.3],[-.5,.3],[0,-1.2],[.5,-.5],[0,.4]]:w.inside?[[0,-.5],[.5,-.5],[-.5,-.5],[0,0],[.6,0],[-.6,0],[0,.8],[1.1,-.2],[-1.1,-.2],[0,-1.3],[.6,-1.3],[-.6,-1.3],[0,1.6]]:w.kind==="tower"?[[0,-1],[0,-1.6],[.7,-1]]:[[0,-1],[.55,-1],[-.55,-1],[0,-1.8],[.95,-.6],[-.95,-.6],[.6,-1.9],[-.6,-1.9],[0,-2.7],[.7,-2.8],[-.7,-2.8],[0,-3.6],[1.2,-1.5],[-1.2,-1.5],[0,-4.5]];
+  let placed=null;for(const [ox,oy] of (w.near?cands.slice(0,4):cands)){const x0=w.x-bw/2+ox*bw,y0=w.inside?w.y+oy*bh:w.y+oy*bh,r=[x0,y0,x0+bw,y0+bh];if(!ov(r)&&inCam(r)){placed=r;break}}
+  if(!placed){w.miss=1;continue}taken.push(placed);list.push({...w,r:placed,k,lead:w.kind==="term"&&placed[3]<w.y-bh*1.2})}
+ labels.missed=want.filter(w=>w.miss).map(w=>w.kind+":"+w.id);
+ return list}
+function labelSvg(l){const [x0,y0,x1,y1]=l.r,k=l.k,w=x1-x0,h=y1-y0,px=l.px*k;const dist=l.kind==="dist",sub=l.kind==="sub",fog=l.fog;
+ const data=l.kind==="term"?`data-term="${l.id}"`:dist?`data-area="${l.id}"`:sub?`data-area="${l.a}"`:`data-tower="1"`;
+ const A=dist?ACC[l.id]:sub?ACC[l.a]:l.kind==="term"?ACC[TN[l.id].a]:"#2f6bff";
+ const faint=fog&&l.lite;let s=`<g class="lb" ${data}>`+(l.lead?`<line x1="${f1((x0+x1)/2)}" y1="${f1(y1)}" x2="${f1(l.x)}" y2="${f1(l.y)}" stroke="${NV}" stroke-width="${f1(1*k)}" opacity=".55"/><circle cx="${f1(l.x)}" cy="${f1(l.y)}" r="${f1(2*k)}" fill="${NV}"/>`:"")+`<rect x="${f1(x0)}" y="${f1(y0+2*k)}" width="${f1(w)}" height="${f1(h)}" rx="${f1(Math.min(h/2,12*k))}" fill="#1b2a6b" opacity=".1"/>`;
+ s+=`<rect x="${f1(x0)}" y="${f1(y0)}" width="${f1(w)}" height="${f1(h)}" rx="${f1(Math.min(h/2,12*k))}" fill="${fog?"#f6f9fe":sub?mix(A,.88):"#ffffff"}" stroke="${faint?"#cdd7e8":fog?"#9fb0cf":sub?A:NV}" stroke-width="${f1((sub?1.1:1.3)*k)}"/>`;
+ const col=faint?"#97a6c0":fog?"#7486a6":NV,cy=y0+h/2;
+ if(dist&&l.lite){s+=`<text x="${f1((x0+x1)/2)}" y="${f1(cy+px*.36)}" text-anchor="middle" font-size="${f1(px)}" font-weight="800" fill="${col}">${esc(l.t)}</text>`}
+ else if(dist){const cx=x0+9*k+px*.62;s+=`<circle cx="${f1(cx)}" cy="${f1(cy)}" r="${f1(px*.66)}" fill="${fog?"#b8c5dc":A}"/><text x="${f1(cx)}" y="${f1(cy+px*.25)}" text-anchor="middle" font-size="${f1(px*.66)}" font-weight="900" fill="#fff">${NUM(l.id)}</text>`;
+  const tx=x0+9*k+px*1.75;s+=`<text x="${f1(tx)}" y="${f1(cy+px*.36)}" font-size="${f1(px)}" font-weight="800" fill="${col}">${esc(l.t)}</text>`;
+  if(l.sub)s+=`<text x="${f1(tx+textW(l.t,l.px)*k+px*.7)}" y="${f1(cy+px*.33)}" font-size="${f1(px*.82)}" font-weight="700" fill="${mix(A,-.3)}">${esc(l.sub)}</text>`}
+ else if(sub){s+=`<rect x="${f1(x0+7*k)}" y="${f1(cy-px*.32)}" width="${f1(px*.64)}" height="${f1(px*.64)}" rx="${f1(px*.15)}" fill="${A}"/><text x="${f1(x0+7*k+px*.9)}" y="${f1(cy+px*.36)}" font-size="${f1(px)}" font-weight="800" fill="${mix(A,-.45)}">${esc(l.t)}</text>`}
+ else if(l.kind==="tower"){const cx=(x0+x1)/2;s+=`<text x="${f1(cx)}" y="${f1(y0+px+3*k)}" text-anchor="middle" font-size="${f1(px)}" font-weight="900" fill="${col}">${esc(l.t)}</text><text x="${f1(cx)}" y="${f1(y0+px*2.08+4*k)}" text-anchor="middle" font-size="${f1(px*.8)}" font-weight="700" fill="#5a6c88">${esc(l.sub)}</text>`}
+ else{const cx=(x0+x1)/2;s+=`<text x="${f1(cx)}" y="${f1(cy+px*.36)}" text-anchor="middle" font-size="${f1(px)}" font-weight="900" fill="${col}">${esc(l.t)}</text>`;
+  if(TN[l.id].log.length>=3)s+=`<circle cx="${f1(x1-2*k)}" cy="${f1(y0+2*k)}" r="${f1(4.5*k)}" fill="#ffb520" stroke="#fff" stroke-width="${f1(1.2*k)}"/>`}
+ return s+"</g>"}
+/* ---------- page glue: slides, camera, rotation, taps ---------- */
+const svg=$("map");
+const SLIDES=["over",...ORDER];
+const KW={isa:"一種",pre:"前提",tool:"道具",part:"部品",near:"近い"};
+let IDX=0,SEL=null,CAM=null,SCN=null,raf=0,tourT=0,TOUR=false;
+function Wpx(){return svg.clientWidth||1200}
+function Hpx(){return svg.clientHeight||800}
+function phone(){return innerWidth<=760}
+/* the diorama is framed in the part of the page that the text panel leaves free */
+function stageL(){if(phone())return 0;const r=$("panel").getBoundingClientRect();return Math.max(0,Math.min(.5,(r.right+16)/Wpx()))}
+function fitStage(bx,zoom=1){const SL=stageL(),W=Wpx(),H=Hpx(),ar=W*(1-SL)/H;let w=bx[2]-bx[0],h=bx[3]-bx[1];if(w/h<ar)w=h*ar;else h=w/ar;
+ const cx=(bx[0]+bx[2])/2,cy=(bx[1]+bx[3])/2;w*=zoom;h*=zoom;let c=[cx-w/2,cy-h/2,w,h];const k=c[2]/(W*(1-SL));return [c[0]-W*SL*k,c[1],c[2]+W*SL*k,c[3]]}
+function termBox(id){const p=termItem(TN[id]),b=p.base,t=p.top;return [b[0]-170,t[1]-80,b[0]+170,b[1]+70]}
+function camFor(){if(SEL)return fitStage(termBox(SEL));const m=SLIDES[IDX];return m==="over"?fitStage(worldBox(),phone()?.96:.86):fitStage(zoomBox(m))}
+/* the whole-map view stays calm: in it only district names and a few people and trees show */
+function zoomedIn(){return !!CAM&&CAM[2]<fitStage(worldBox(),phone()?.96:.86)[2]*.62}
+function farView(){return !area()&&!SEL&&!zoomedIn()}
+function setCam(c){CAM=c;svg.setAttribute("viewBox",c.map(f1).join(" "));svg.classList.toggle("far",farView());drawLabels()}
+function animTo(target,ms=900){cancelAnimationFrame(raf);const from=CAM||target,t0=performance.now();const ar=Wpx()/Hpx();
+ const step=now=>{const t=Math.min(1,(now-t0)/ms),e=t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+  const w=Math.exp(Math.log(from[2])+(Math.log(target[2])-Math.log(from[2]))*e),h=w/ar;
+  const cx=from[0]+from[2]/2+(target[0]+target[2]/2-from[0]-from[2]/2)*e,cy=from[1]+from[3]/2+(target[1]+target[3]/2-from[1]-from[3]/2)*e;
+  setCam([cx-w/2,cy-h/2,w,h]);if(t<1)raf=requestAnimationFrame(step)};raf=requestAnimationFrame(step)}
+function area(){const m=SLIDES[IDX];return m==="over"?null:m}
+function drawWorld(){SCN=scene({sel:SEL});$("world").innerHTML=SCN.svg;$("hits").innerHTML=hitSvg()}
+function drawLabels(){if(!SCN||!CAM)return;const k=CAM[2]/Wpx(),SL=stageL();
+ const block=SL?[[CAM[0],CAM[1],CAM[0]+Wpx()*SL*k,CAM[1]+CAM[3]],[CAM[0]+CAM[2]*.5-260*k,CAM[1]+CAM[3]-64*k,CAM[0]+CAM[2]*.5+260*k,CAM[1]+CAM[3]]]:[[CAM[0],CAM[1]+CAM[3]-60*k,CAM[0]+CAM[2],CAM[1]+CAM[3]],[CAM[0]+CAM[2]-200*k,CAM[1],CAM[0]+CAM[2],CAM[1]+46*k]];
+ $("lbls").innerHTML=labels(CAM,Wpx(),{sel:SEL,area:area(),tops:SCN.tops,tower:SCN.tower,block,far:farView()}).map(labelSvg).join("")}
+/* ---------- text panel ---------- */
+const KEYS=`<div class="keys"><span><kbd>←</kbd><kbd>→</kbd>前へ・次へ</span><span><kbd>T</kbd>目次</span><span><kbd>R</kbd>視点を戻す</span><span>ドラッグで回転・ホイールでズーム</span></div>`;
+function icon(id,txt){return `<span class="ic" style="background:${OPEN(id)?ACC[id]:"#b8c5dc"}">${txt}</span>`}
+const STNEXT=t=>{const n=CNT(t);return n>=3?"いちばん高いビルまで育っています":n===2?"あと1回出会うとビルに育ちます":"あと1回でお店、2回でビルに育ちます"};
+function rankNote(id){const n=COUNT(id),r=RANK(n),nx=n<3?3:n<6?6:0;return `${n}語で${r}${nx?`。あと${nx-n}語で${nx===3?"町":"都市"}になります`:"です"}`}
+function termCard(t){const n=CNT(t);return `<button class="cd" data-term="${t.id}">${icon(t.a,n>=3?"★":n)}<span><b>${esc(t.n)}</b><small>${STAGEN[STAGE(t)]}・${n}回${isNew(t)?"・新しい":""}</small></span></button>`}
+function drawPanel(){const el=$("panel"),m=SLIDES[IDX];
+ if(SEL){const t=TN[SEL],a=t.a,sb=subOf(t);const rel=R.filter(r=>r[0]===SEL||r[1]===SEL).filter(([x,y])=>TN[x]&&TN[y]).map(([x,y,k])=>{const o=x===SEL?y:x;return `<button data-term="${o}"><i style="background:${KINDC[k]}"></i>${esc(TN[o].n)}・${KW[k]}${TN[o].a!==a?"（道でつながる）":""}</button>`}).join("");
+  el.innerHTML=`<div class="lab">${NUM(a)} · ${esc(AREAN[a])}${sb?" · "+esc(SUBN[sb].n):""}</div><h1><span>${esc(t.n)}</span><span class="g">${STAGEN[STAGE(t)]}</span></h1>
+  <div class="det"><h2>${esc(t.n)}${t.y?`<em>${esc(t.y)}</em>`:""}</h2><p>${esc(t.d)}</p>
+  <div class="grow">出会い ${CNT(t)}回。${STNEXT(t)}</div>
+  <p class="sub2">出会った記録</p>${logHtml(t)}
+  ${rel?`<p class="sub2">つながる言葉</p><div class="rel">${rel}</div>`:""}
+  ${t.c&&t.c.length?`<p class="sub2">次に出会いそうな言葉</p><div class="cands">${t.c.map(c=>`<span>${esc(c)}</span>`).join("")}</div>`:""}
+  <button class="pill back" id="back">‹ ${esc(AREAN[a])}へもどる</button></div>${KEYS}`;return}
+ if(m==="over"){const open=ORDER.filter(OPEN);
+  el.innerHTML=`<div class="lab">GOTOWN · 聞いた言葉の地図</div><h1><span>聞いた言葉で、</span><span class="g">町が育つ。</span></h1>
+  <p class="desc">仕事や記事で耳にしたIT用語を、分野ごとの地区に建物として置いていきます。出会うたびに建物が育ち、語が増えると地区が村から町、都市へ広がります。まだ語のない地区は雲の中です。</p>
+  ${statsHtml()}<p class="sub2">最近出会った言葉</p>${trailHtml(6)}
+  <p class="sub2">地区</p><div class="cards">${open.map(id=>`<button class="cd" data-go="${id}">${icon(id,NUM(id))}<span><b>${esc(AREAN[id])}</b><small>${COUNT(id)}語・${RANK(COUNT(id))}</small></span></button>`).join("")}</div>${KEYS}`;return}
+ const terms=T.filter(t=>t.a===m),subs=SUBS.filter(s=>s.a===m),loose=terms.filter(t=>!subOf(t));
+ const groups=subs.map(s=>{const ts=terms.filter(t=>subOf(t)===s.id);return ts.length?`<p class="sub2">${esc(s.n)}</p><div class="cards">${ts.map(termCard).join("")}</div>`:""}).join("")+(loose.length?`${subs.length?`<p class="sub2">ほかの言葉</p>`:""}<div class="cards">${loose.map(termCard).join("")}</div>`:"");
+ el.innerHTML=`<div class="lab">${NUM(m)} · ${esc(AREAN[m])}${OPEN(m)?`<span class="rank">${RANK(COUNT(m))}</span>`:""}</div><h1><span>${esc(AREAN[m])}</span><span class="g">${esc(HEAD[m])}</span></h1>
+ <p class="desc">${esc(ASUM[m])}</p>
+ ${terms.length?`<div class="grow">${rankNote(m)}</div>${groups}`:`<div class="fog">この地区で聞いた言葉は、まだありません。言葉が届くと雲が晴れて、最初の建物が建ちます。</div>`}
+ <p class="sub2">この地区のレッスン</p>${lessonCards(m)}${KEYS}`}
+function drawChrome(){const m=SLIDES[IDX];
+ $("tabs").innerHTML=SLIDES.map((s,i)=>`<button data-i="${i}" class="${s!=="over"&&!OPEN(s)?"off":""}" aria-current="${i===IDX&&!SEL}"><i style="background:${s==="over"?"#2f6bff":OPEN(s)?ACC[s]:"#b8c5dc"}"></i>${s==="over"?"全体":NUM(s)+" "+esc(AREAN[s])}</button>`).join("");
+ $("pg").innerHTML=`${String(IDX+1).padStart(2,"0")} <small>/ ${SLIDES.length}</small>`;
+ const cur=$("tabs").querySelector('[aria-current="true"]');if(cur&&cur.scrollIntoView)cur.scrollIntoView({block:"nearest",inline:"nearest"})}
+function go(i,ms){IDX=(i+SLIDES.length)%SLIDES.length;SEL=null;drawWorld();drawPanel();drawChrome();animTo(camFor(),ms)}
+function select(id){SEL=id;IDX=SLIDES.indexOf(TN[id].a);drawWorld();drawPanel();drawChrome();animTo(camFor());if(phone())svg.scrollIntoView({behavior:"smooth",block:"start"})}
+/* ---------- rotation: drag sideways to turn the whole diorama ---------- */
+function focusPt(){const m=SLIDES[IDX];if(SEL)return termItem(TN[SEL]).base;if(m==="over")return ISO(0,0,60);const x=LAY.D[m];return ISO(x.u0+x.W/2,x.v0+x.D/2,ZD)}
+let rq=0,pendRot=null;
+function rotateTo(r){pendRot=r;if(rq)return;rq=requestAnimationFrame(()=>{rq=0;const a=focusPt();setRot(pendRot);const b=focusPt();drawWorld();setCam([CAM[0]+b[0]-a[0],CAM[1]+b[1]-a[1],CAM[2],CAM[3]])})}
+function resetView(){stopTour();svg.classList.add("fast");const r0=ROT,t0=performance.now(),target=Math.round(r0/(2*Math.PI))*2*Math.PI;
+ const step=now=>{const t=Math.min(1,(now-t0)/600),e=1-Math.pow(1-t,3);rotateTo(r0+(target-r0)*e);if(t<1)requestAnimationFrame(step);else{svg.classList.remove("fast");setRot(0);drawWorld();animTo(camFor(),500)}};requestAnimationFrame(step)}
+/* ---------- input ---------- */
+const PTR=new Map();let drag=null,moved=false,pinch=null;
+function clampW(w){const o=fitStage(worldBox());return Math.max(160,Math.min(w,o[2]*1.3))}
+svg.addEventListener("pointerdown",e=>{PTR.set(e.pointerId,[e.clientX,e.clientY]);moved=false;
+ if(PTR.size===1)drag={x:e.clientX,y:e.clientY,rot:ROT};
+ if(PTR.size===2){const [a,b]=[...PTR.values()];pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),cam:CAM.slice(),mid:[(a[0]+b[0])/2,(a[1]+b[1])/2]};drag=null}});
+svg.addEventListener("pointermove",e=>{if(!PTR.has(e.pointerId))return;PTR.set(e.pointerId,[e.clientX,e.clientY]);const r=svg.getBoundingClientRect();
+ if(pinch&&PTR.size===2){const [a,b]=[...PTR.values()];const k=pinch.d/Math.max(10,Math.hypot(a[0]-b[0],a[1]-b[1])),c=pinch.cam;const mx=c[0]+(pinch.mid[0]-r.left)/r.width*c[2],my=c[1]+(pinch.mid[1]-r.top)/r.height*c[3];
+  const w=clampW(c[2]*k),kk=w/c[2];cancelAnimationFrame(raf);setCam([mx-(mx-c[0])*kk,my-(my-c[1])*kk,w,w*c[3]/c[2]]);moved=true;stopTour();return}
+ if(drag){const dx=e.clientX-drag.x;if(Math.abs(dx)>6||moved){if(!moved){svg.setPointerCapture&&svg.setPointerCapture(e.pointerId);cancelAnimationFrame(raf);stopTour()}moved=true;svg.classList.add("dragging","fast");rotateTo(drag.rot+dx*.008)}}});
+const up=e=>{PTR.delete(e.pointerId);if(PTR.size<2)pinch=null;if(!PTR.size){if(drag&&moved){svg.classList.remove("fast");drawWorld()}drag=null;svg.classList.remove("dragging")}};
+svg.addEventListener("pointerup",up);svg.addEventListener("pointercancel",up);
+svg.addEventListener("wheel",e=>{if(!CAM)return;e.preventDefault();cancelAnimationFrame(raf);stopTour();const f=Math.exp(Math.max(-60,Math.min(60,e.deltaY))*.004);const w=clampW(CAM[2]*f);if(Math.abs(w-CAM[2])<.5)return;
+ const r=svg.getBoundingClientRect(),px=CAM[0]+(e.clientX-r.left)/r.width*CAM[2],py=CAM[1]+(e.clientY-r.top)/r.height*CAM[3],k=w/CAM[2];setCam([px-(px-CAM[0])*k,py-(py-CAM[1])*k,w,CAM[3]*k])},{passive:false});
+svg.addEventListener("click",e=>{if(moved){moved=false;return}stopTour();const t=e.target.closest("[data-term]");if(t&&t.dataset.term){select(t.dataset.term);return}
+ const a=e.target.closest("[data-area]");if(a){go(SLIDES.indexOf(a.dataset.area));return}if(e.target.closest("[data-tower]"))go(0)});
+svg.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.dataset&&e.target.dataset.term){e.preventDefault();select(e.target.dataset.term)}});
+$("panel").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.disabled)return;stopTour();if(b.id==="back"){go(IDX);return}if(b.id==="rev"){openReview();return}if(b.dataset.si!==undefined){openLesson(+b.dataset.si,+b.dataset.li);return}if(b.dataset.term){select(b.dataset.term);return}if(b.dataset.go)go(SLIDES.indexOf(b.dataset.go))});
+$("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b){stopTour();go(+b.dataset.i)}});
+function toc(on){const t=$("toc");if(on===undefined)on=!t.classList.contains("on");t.classList.toggle("on",on);if(on){$("tocl").innerHTML=SLIDES.map((s,i)=>`<li><button data-i="${i}"><b>${String(i+1).padStart(2,"0")}</b>${s==="over"?"全体の地図":esc(AREAN[s])}<span>${s==="over"?T.length+"語":OPEN(s)?COUNT(s)+"語":"雲の中"}</span></button></li>`).join("");$("tocl").querySelector("button").focus()}}
+$("toc").addEventListener("click",e=>{const b=e.target.closest("button");if(b){toc(false);stopTour();go(+b.dataset.i)}else if(e.target.id==="toc")toc(false)});
+function stopTour(){if(!TOUR)return;TOUR=false;clearTimeout(tourT);$("tour").setAttribute("aria-pressed","false");$("tour").textContent="自動で巡る"}
+function tourStep(){if(!TOUR)return;go(IDX+1,1300);tourT=setTimeout(tourStep,IDX===SLIDES.length-1?4200:3600)}
+$("tour").addEventListener("click",()=>{if(TOUR){stopTour();return}TOUR=true;$("tour").setAttribute("aria-pressed","true");$("tour").textContent="巡るのを止める";if(IDX!==0)go(0,1200);tourT=setTimeout(tourStep,3200)});
+$("prev").addEventListener("click",()=>{stopTour();go(IDX-1)});$("next").addEventListener("click",()=>{stopTour();go(IDX+1)});
+$("tocb").addEventListener("click",()=>toc());$("reset").addEventListener("click",resetView);
+$("pause").addEventListener("click",()=>{const b=$("pause"),p=b.getAttribute("aria-pressed")!=="true";b.setAttribute("aria-pressed",String(p));b.textContent=p?"動きを再開":"動きを止める";document.body.classList.toggle("still",p)});
+document.addEventListener("keydown",e=>{if(ovKeys(e))return;if(e.target.closest&&e.target.closest("input,textarea"))return;const k=e.key;
+ if(k==="ArrowRight"){stopTour();go(IDX+1)}else if(k==="ArrowLeft"){stopTour();go(IDX-1)}else if(k==="t"||k==="T")toc();else if(k==="r"||k==="R")resetView();
+ else if(k==="Escape"){if($("toc").classList.contains("on"))toc(false);else if(SEL)go(IDX);else go(0)}});
+let lastW=0,lastH=0;new ResizeObserver(()=>{const w=Wpx(),h=Hpx();if(Math.abs(w-lastW)<2&&Math.abs(h-lastH)<2)return;lastW=w;lastH=h;cancelAnimationFrame(raf);setCam(camFor())}).observe(svg);
+if(document.fonts)document.fonts.ready.then(drawLabels);
+/* boot */
+svg.innerHTML=`${DEFS}<rect x="-4000" y="-4000" width="8000" height="8000" fill="#ffffff" fill-opacity="0"/><g id="world"></g><g id="hits"></g><g id="lbls"></g>`;
+onProgress=()=>{drawPanel()};
+drawWorld();drawPanel();drawChrome();CAM=camFor();setCam(CAM);connect();
+seenToast();
+if(matchMedia("(prefers-reduced-motion: reduce)").matches)$("pause").click();
+
+/* a short note when terms were added since the last visit */
+function seenToast(){const K="delta-seen-v1";let old=null;try{old=JSON.parse(localStorage.getItem(K)||"null")}catch(e){}
+ const now=Object.fromEntries(T.map(t=>[t.id,CNT(t)]));try{localStorage.setItem(K,JSON.stringify(now))}catch(e){}if(!old)return;
+ const add=T.filter(t=>!(t.id in old)),grew=T.filter(t=>t.id in old&&now[t.id]>old[t.id]);if(!add.length&&!grew.length)return;
+ const el=$("toast");el.textContent=(add.length?`新しい言葉：${add.map(t=>t.n).join("、")}`:"")+(add.length&&grew.length?"　":"")+(grew.length?`育った建物：${grew.map(t=>t.n).join("、")}`:"");el.hidden=false;setTimeout(()=>{el.hidden=true},6000)}
+}
+</script><script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
+</body></html>
