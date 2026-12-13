@@ -220,7 +220,7 @@ const SUBS=[
    a: district id (kensho chino takuwaeru dodai tsunagu tsukuru sec unyo genba)
    log: one line per encounter. 1 line = 小屋, 2 = お店, 3+ = ビル. Meeting it again = push one more line.
    District rank: 1-2 terms 村, 3-5 町, 6+ 都市. The tower grows with the total.
-   Optional: a line in R below links two terms (a road appears when they sit in different districts).
+   Optional: a line in R below links two terms (a road appears when they sit in different districts). "@<area id>" as the second item links a term to a district that has no terms yet.
    A new sub-district is one line in SUBS above. */
 const KAITO="X（kaitoさん @cu30rry_ の投稿）";
 const T=[
@@ -271,7 +271,16 @@ const T=[
   log:[["2026-12-13","GOtownづくり（このチャット）","Webアプリを直すときの話で聞いた"]],c:["GitHub Actions","デプロイ","パイプライン","ビルド"]},
  {id:"linter",n:"リンター",y:"linter",a:"kensho",g:"test",
   d:"コードを動かさずに読んで、書き間違いや決まりに合わない書き方を自動で指摘する道具です。ESLint（JavaScript）やRuff（Python）が代表例です。CI/CDの中で毎回走らせることが多いです。",
-  log:[["2026-12-13","GOtownづくり（このチャット）","Webアプリを直すときの話で聞いた"]],c:["ESLint","Ruff","フォーマッター","静的解析"]}
+  log:[["2026-12-13","GOtownづくり（このチャット）","Webアプリを直すときの話で聞いた"]],c:["ESLint","Ruff","フォーマッター","静的解析"]},
+ {id:"websrv",n:"Webサーバー",y:"web server",a:"dodai",
+  d:"ブラウザからの求めに応えて、HTMLや画像などのファイルを返すサーバーです。NginxやApacheが代表例です。GitHub Pagesも、置いたファイルをそのまま返すWebサーバーの一種です。",
+  log:[["2026-12-13","GOtownづくり（このチャット）","GitHub Pagesの仕組みを聞いたときに出てきた"]],c:["Nginx","Apache","HTTP","静的サイト"]},
+ {id:"appsrv",n:"アプリケーションサーバー",y:"application server",a:"dodai",
+  d:"ログインや計算、データの読み書きなど、アプリの処理そのものを動かすサーバーです。Webサーバーの奥に置かれ、必要に応じてデータベースサーバーに問い合わせます。",
+  log:[["2026-12-13","GOtownづくり（このチャット）","GitHub Pagesの仕組みを聞いたときに出てきた"]],c:["API","バックエンド","Node.js","Tomcat"]},
+ {id:"dbsrv",n:"データベースサーバー",y:"database server",a:"takuwaeru",
+  d:"データを貯めて、探す・足す・直すといった求めに応えるサーバーです。PostgreSQLやMySQLが代表例です。アプリケーションサーバーから使われます。",
+  log:[["2026-12-13","GOtownづくり（このチャット）","GitHub Pagesの仕組みを聞いたときに出てきた"]],c:["SQL","PostgreSQL","MySQL","バックアップ"]}
 ];
 
 /* relations: [from, to, kind, note]  read as "from は to の 〜" */
@@ -297,7 +306,11 @@ const R=[
  ["markdown","sdd","pre","仕様書はMarkdownで書く"],
  ["markdown","pstack","pre","スキルはMarkdownファイルで書く"],
  ["linter","cicd","part","CI/CDの中で毎回走らせる"],
- ["tdd","cicd","near","テストをCI/CDで自動で回す"]
+ ["tdd","cicd","near","テストをCI/CDで自動で回す"],
+ ["websrv","appsrv","near","前に立って求めを受け、奥のアプリへ渡す"],
+ ["appsrv","dbsrv","near","処理の中でデータを読み書きする"],
+ ["websrv","@tsunagu","near","ネットワーク越しに届いた求めを受ける"],
+ ["appsrv","@tsukuru","near","作ったアプリが動く場所"]
 ];
 const S = [
 {n:"開発の基本",h:215,sum:"ターミナル、Git、Python、テスト。どの現場でも最初に使う道具をそろえます。",
@@ -899,7 +912,11 @@ function seams(set,z,inset=1.6){let d="";for(const k of set){const [i,j]=k.split
 function ringOf(x){const h=ST/2;return [x.u0-h,x.v0-h,x.u0+x.W+h,x.v0+x.D+h]}
 function streetSegs(){const segs=[];for(const id in LAY.D){const [a,b,c,d]=ringOf(LAY.D[id]);segs.push([a,b,c,b],[c,b,c,d],[a,d,c,d],[a,b,a,d])}return segs}
 function exitPt(id,p){const [a,b,c,d]=ringOf(LAY.D[id]);const opts=[[p.u,b,p.v-b],[p.u,d,d-p.v],[a,p.v,p.u-a],[c,p.v,c-p.u]];opts.sort((x,y)=>x[2]-y[2]);return [opts[0][0],opts[0][1]]}
-function route(A,B){const segs=streetSegs(),ea=exitPt(TN[A].a,LAY.plots[A]),eb=exitPt(TN[B].a,LAY.plots[B]);
+/* a road end is a term, or "@id" for a district (the middle of its street ring nearest the other end) */
+const AREF=x=>x[0]==="@"&&LAY.D[x.slice(1)]?x.slice(1):null,ENDA=x=>AREF(x)||(TN[x]?TN[x].a:null);
+function endPt(x,other){const ar=AREF(x);if(!ar)return exitPt(TN[x].a,LAY.plots[x]);const D=LAY.D[ar],o=AREF(other)?{u:LAY.D[AREF(other)].u0+LAY.D[AREF(other)].W/2,v:LAY.D[AREF(other)].v0+LAY.D[AREF(other)].D/2}:LAY.plots[other];
+ const [a,b,c,d]=ringOf(D),mu=(a+c)/2,mv=(b+d)/2,opts=[[mu,b],[mu,d],[a,mv],[c,mv]];opts.sort((p,q)=>Math.hypot(p[0]-o.u,p[1]-o.v)-Math.hypot(q[0]-o.u,q[1]-o.v));return opts[0]}
+function route(A,B){const segs=streetSegs(),ea=endPt(A,B),eb=endPt(B,A);
  const key=p=>f1(p[0])+","+f1(p[1]);const pts=new Map();const addP=p=>pts.set(key(p),p);
  for(const s of segs){addP([s[0],s[1]]);addP([s[2],s[3]])}addP(ea);addP(eb);
  for(const s of segs)for(const t of segs){const h1=s[1]===s[3],h2=t[1]===t[3];if(h1===h2)continue;const H=h1?s:t,V=h1?t:s;
@@ -911,8 +928,8 @@ function route(A,B){const segs=streetSegs(),ea=exitPt(TN[A].a,LAY.plots[A]),eb=e
  while(true){let cur=null,cd=1e18;for(const [k,d] of dist)if(!done.has(k)&&d<cd){cd=d;cur=k}if(cur===null||cur===key(eb))break;done.add(cur);
   for(const [n,w] of adj.get(cur)||[]){const nd=cd+w+.5;if(nd<(dist.get(n)??1e18)){dist.set(n,nd);prev.set(n,cur)}}}
  const path=[];let k=key(eb);if(!prev.has(k)&&k!==key(ea))return null;while(k){path.unshift(pts.get(k));k=prev.get(k)}
- const pa=LAY.plots[A],pb=LAY.plots[B];return [[pa.u,pa.v],...path,[pb.u,pb.v]]}
-function roadsSvg(sel){const cross=R.filter(([a,b])=>TN[a]&&TN[b]&&TN[a].a!==TN[b].a);let s="";
+ const ends=x=>AREF(x)?[]:[[LAY.plots[x].u,LAY.plots[x].v]];return [...ends(A),...path,...ends(B)]}
+function roadsSvg(sel){const cross=R.filter(([a,b])=>ENDA(a)&&ENDA(b)&&ENDA(a)!==ENDA(b));let s="";
  cross.forEach(([a,b,k],i)=>{const p=route(a,b);if(!p)return;const off=(i-(cross.length-1)/2)*3.2,on=sel&&(sel===a||sel===b);
   const pts=p.map(([u,v],j)=>{const end=j===0||j===p.length-1;return pt(u+(end?0:off),v+(end?0:off),ZC+1)}).join(" ");
   /* a main avenue: grey asphalt with a white centre line; the selected term's avenues get a warm edge */
@@ -1178,7 +1195,7 @@ const STNEXT=t=>{const n=CNT(t);return n>=3?"いちばん高いビルまで育�
 function rankNote(id){const n=COUNT(id),r=RANK(n),nx=n<3?3:n<6?6:0;return `${n}語で${r}${nx?`。あと${nx-n}語で${nx===3?"町":"都市"}になります`:"です"}`}
 function termCard(t){const n=CNT(t);return `<button class="cd" data-term="${t.id}">${icon(t.a,n>=3?"★":n)}<span><b>${esc(t.n)}</b><small>${STAGEN[STAGE(t)]}・${n}回${isNew(t)?"・新しい":""}</small></span></button>`}
 function drawPanel(){const el=$("panel"),m=SLIDES[IDX];
- if(SEL){const t=TN[SEL],a=t.a,sb=subOf(t);const rel=R.filter(r=>r[0]===SEL||r[1]===SEL).filter(([x,y])=>TN[x]&&TN[y]).map(([x,y,k])=>{const o=x===SEL?y:x;return `<button data-term="${o}"><i style="background:${KINDC[k]}"></i>${esc(TN[o].n)}・${KW[k]}${TN[o].a!==a?"（道でつながる）":""}</button>`}).join("");
+ if(SEL){const t=TN[SEL],a=t.a,sb=subOf(t);const rel=R.filter(r=>r[0]===SEL||r[1]===SEL).filter(([x,y])=>TN[x]&&TN[y]).map(([x,y,k])=>{const o=x===SEL?y:x;return `<button data-term="${o}"><i style="background:${KINDC[k]}"></i>${esc(TN[o].n)}・${KW[k]}${TN[o].a!==a?"（道でつながる）":""}</button>`}).join("")+R.filter(r=>r[0]===SEL&&r[1][0]==="@"&&AREAN[r[1].slice(1)]).map(([x,y,k,nt])=>`<button data-go="${y.slice(1)}"><i style="background:${KINDC[k]}"></i>${esc(AREAN[y.slice(1)])}の地区・${esc(nt)}（道でつながる）</button>`).join("");
   el.innerHTML=`<div class="lab">${NUM(a)} · ${esc(AREAN[a])}${sb?" · "+esc(SUBN[sb].n):""}</div><h1><span>${esc(t.n)}</span><span class="g">${STAGEN[STAGE(t)]}</span></h1>
   <div class="det"><h2>${esc(t.n)}${t.y?`<em>${esc(t.y)}</em>`:""}</h2><p>${esc(t.d)}</p>
   <div class="grow">出会い ${CNT(t)}回。${STNEXT(t)}</div>
