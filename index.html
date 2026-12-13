@@ -531,7 +531,8 @@ let ref=null,writing=false,pending=false;
 function push(){if(!ref)return;if(writing){pending=true;return}writing=true;
  Promise.resolve().then(()=>ref.set(clean(P))).catch(()=>{}).finally(()=>{writing=false;if(pending){pending=false;push()}})}
 function save(){P.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}push()}
-const xp=()=>Object.values(P.done).reduce((s,d)=>s+d.best*10+20,0);
+/* level points come from the town itself: 10 per heard term, 20 more per building grown to a ビル. Lesson scores stay as a record only, so the level is the same on every device */
+const xp=()=>T.reduce((s,t)=>s+10+(t.log.length>=3?20:0),0);
 const lvl=x=>Math.floor(x/100)+1;
 const title=lv=>TITLES[Math.min(Math.floor((lv-1)/2),TITLES.length-1)];
 function stars(b){return `<span class="stars" aria-label="3つ中${b}つ">`+[0,1,2].map(k=>k<b?"★":`<span class="off">★</span>`).join("")+"</span>"}
@@ -539,7 +540,7 @@ let onProgress=()=>{};
 /* small blocks for the text panel */
 function statsHtml(){const openL=AREAS.filter(a=>areaOpen(a.id)).reduce((s,a)=>s+a.L.length,0),done=Object.keys(P.done).length,x=xp(),lv=lvl(x),nm=Object.keys(P.miss).length;
  return `<div class="stats"><div><span>聞いた語</span><b>${T.length}</b></div><div><span>出会い</span><b>${ENC()}</b></div><div><span>レッスン</span><b>${done}<small>/${openL}</small></b></div>
- <div class="lv"><span>Lv.${lv}</span><b>${esc(title(lv))}</b><i><em style="width:${x%100}%"></em></i></div></div>${nm?`<button class="pill rev" id="rev">苦手を復習 ${nm}問</button>`:""}`}
+ <div class="lv" title="単語1つで10点、ビル1つで20点。100点ごとにレベルが上がります"><span>Lv.${lv}</span><b>${esc(title(lv))}</b><i><em style="width:${x%100}%"></em></i></div></div>${nm?`<button class="pill rev" id="rev">苦手を復習 ${nm}問</button>`:""}`}
 function lessonCards(aid){const a=AM[aid],open=areaOpen(aid);
  return `<div class="ls">${a.L.map(([si,li])=>{const l=S[si].l[li],d=P.done[lid(si,li)],ok=open||d;
   return `<button class="lc" data-si="${si}" data-li="${li}" ${ok?"":"disabled"}><small>${esc(S[si].n)}より</small><b>${esc(l.t)}</b><span>${d?stars(d.best)+" "+(d.best===3?"満点":"もう一度で満点"):ok?"要点を読んで3問":"この地区で語を一つ聞くと開きます"}</span></button>`}).join("")}</div>`}
