@@ -78,7 +78,10 @@ kbd{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 
 .float{animation:fl 3.4s ease-in-out infinite}@keyframes fl{50%{transform:translateY(-5px)}}
 .holo{animation:ho 2.6s ease-in-out infinite}@keyframes ho{50%{transform:translateY(-5px);opacity:.75}}
 .steam{animation:st 3s ease-in-out infinite}@keyframes st{50%{transform:translateY(-6px);opacity:.6}}
-.wave{transform-origin:left center;animation:wv 1.6s ease-in-out infinite}@keyframes wv{50%{transform:skewY(8deg) scaleX(.9)}}
+.wave{transform-origin:left center;animation:wv 2.6s ease-in-out infinite}@keyframes wv{0%,100%{transform:skewY(-2deg) scaleX(1)}50%{transform:skewY(6deg) scaleX(.93)}}
+.drift{animation:dr 52s ease-in-out infinite alternate}@keyframes dr{from{transform:translateX(-34px)}to{transform:translateX(34px)}}
+.stroll{animation:sl 9s ease-in-out infinite}@keyframes sl{0%,14%{transform:translate(0,0)}46%,60%{transform:translate(var(--dx),var(--dy))}92%,100%{transform:translate(0,0)}}
+@media (max-width:760px){.stroll{animation:none}.drift{animation-duration:80s}}
 .ring{animation:pu 1.8s ease-out infinite;transform-box:fill-box;transform-origin:center}@keyframes pu{0%{opacity:.9;transform:scale(.85)}100%{opacity:0;transform:scale(1.5)}}
 .sigR{animation:sr 4s steps(1) infinite}.sigG{animation:sg 4s steps(1) infinite}
 @keyframes sr{0%{opacity:1}50%{opacity:.18}}@keyframes sg{0%{opacity:.18}50%{opacity:1}}
@@ -988,12 +991,16 @@ function tower(){const H=TOWERH();let s="";
  return {d:0,svg:`<g data-tower="1">${s}</g>`,top:[ex,f1(cy-24)],base:[x,y]}}
 function floorSvg(){const C=LAY.C;let s="";const pts=[[-.08,.15],[.2,-.1],[.62,-.12],[1.08,.25],[1.1,.7],[.85,1.1],[.35,1.12],[-.1,.78],[.5,1.25],[-.15,.45]];
  pts.forEach(([a,b],k)=>{const [x,y]=ISO(C.u0+C.W*a,C.v0+C.D*b,-60-30*(k%3)),r=34+18*((k*7)%3);
-  s+=`<g class="float" style="animation-delay:-${k*.7}s" opacity=".9"><ellipse cx="${x}" cy="${y}" rx="${r*1.8}" ry="${r*.7}" fill="#ffffff"/><ellipse cx="${f1(x-r*.5)}" cy="${f1(y-r*.45)}" rx="${r}" ry="${r*.62}" fill="#ffffff"/><ellipse cx="${f1(x+r*.55)}" cy="${f1(y-r*.3)}" rx="${r*.8}" ry="${r*.5}" fill="#ffffff"/></g>`});
+  s+=`<g class="drift" style="animation-duration:${46+k*7%23}s;animation-delay:-${k*9}s"><g class="float" style="animation-delay:-${k*.7}s" opacity=".9"><ellipse cx="${x}" cy="${y}" rx="${r*1.8}" ry="${r*.7}" fill="#ffffff"/><ellipse cx="${f1(x-r*.5)}" cy="${f1(y-r*.45)}" rx="${r}" ry="${r*.62}" fill="#ffffff"/><ellipse cx="${f1(x+r*.55)}" cy="${f1(y-r*.3)}" rx="${r*.8}" ry="${r*.5}" fill="#ffffff"/></g></g>`});
  return s}
 function fogSvg(id){const x=LAY.D[id];let s="";let seed=hash("fog"+id);const rnd=()=>{seed=(seed*1103515245+12345)>>>0;return (seed>>>8)/16777216};
  const cu=x.u0+x.W/2,cv=x.v0+x.D/2,cn=[[-.36,-.36],[.36,-.3],[-.3,.38]];for(let k=0;k<3;k++){const [px,py]=ISO(cu+cn[k][0]*x.W+(rnd()-.5)*12,cv+cn[k][1]*x.D+(rnd()-.5)*12,ZD+30+rnd()*14),r=11+rnd()*6;
   s+=`<g class="float" style="animation-delay:-${f1(rnd()*3)}s"><ellipse cx="${px}" cy="${py}" rx="${f1(r*1.6)}" ry="${f1(r*.75)}" fill="#ffffff" opacity=".9"/><ellipse cx="${f1(px-r*.45)}" cy="${f1(py-r*.38)}" rx="${f1(r*.85)}" ry="${f1(r*.62)}" fill="#ffffff" opacity=".95"/></g>`}
  return s}
+/* a resident walks a few steps along a street direction, pauses, and walks back (CSS, so it stays smooth and cheap) */
+function stroll(it,id,i){const q=h01("wk"+id,i,4),dir=[[1,0],[0,1],[-1,0],[0,-1]][Math.floor(q*4)%4],L=5+h01("wl"+id,i,5)*5;
+ const [x0,y0]=ISO(0,0,0),[x1,y1]=ISO(dir[0]*L,dir[1]*L,0);
+ return {...it,svg:`<g class="stroll" style="--dx:${f1(x1-x0)}px;--dy:${f1(y1-y0)}px;animation-duration:${f1(7+q*5)}s;animation-delay:-${f1(q*9)}s">${it.svg}</g>`}}
 /* free spots in a district for trees, residents and the odd small house */
 function freeSpots(id){const x=LAY.D[id],out=[];const okc=(u,v)=>inCells(x.cells,u,v)&&inCells(x.cells,u-8,v-8)&&inCells(x.cells,u+8,v+8);const busy=x.blocks.filter(b=>b.u0!=null).map(b=>[b.u0-6,b.v0-6,b.u0+b.w+6,b.v0+b.d+6]);
  for(let u=x.u0+16;u<=x.u0+x.W-16;u+=22)for(let v=x.v0+16;v<=x.v0+x.D-16;v+=22)if(okc(u,v)&&!busy.some(q=>u>q[0]&&u<q[2]&&v>q[1]&&v<q[3]))out.push([u,v]);return out}
@@ -1006,7 +1013,7 @@ function decorItems(id){const out=[],n=COUNT(id),rk=n>=6?3:n>=3?2:n>=1?1:0,x=LAY
  for(let i=0;i<nL;i++){const p=edge[Math.floor((i+.5)*edge.length/nL)];const j=sp.indexOf(p);if(j>=0)sp.splice(j,1);const it=lamp(p[0],p[1],ZD);out.push(i%2?NEAR(it):it)}
  const nTree=Math.min(sp.length,Math.max(4,Math.round(sp.length/(rk?5:8))));const fT=Math.max(2,Math.round(nTree/3));for(let i=0;i<nTree;i++){const p=pick();if(p){const it=tree(p[0],p[1],ZD,.8+rnd()*.25);out.push(i<fT?it:NEAR(it))}}
  const nF=Math.min(sp.length,1+rk);for(let i=0;i<nF;i++){const p=pick();if(p){const it=flowerBed(p[0],p[1],ZD,i+n);out.push(i?NEAR(it):it)}}
- const cs=["#3b82f6","#22c55e","#8b5cf6","#ff5f6d","#f59e0b"],nB=Math.min(9,1+n+rk);const fB=rk>=2?2:1;for(let i=0;i<nB;i++){const p=pick();if(p){const it=bot(p[0],p[1],ZD,cs[(i+n)%5],.9);out.push(i<fB?it:NEAR(it))}}
+ const cs=["#3b82f6","#22c55e","#8b5cf6","#ff5f6d","#f59e0b"],nB=Math.min(9,1+n+rk);const fB=rk>=2?2:1;for(let i=0;i<nB;i++){const p=pick();if(p){const it=stroll(bot(p[0],p[1],ZD,cs[(i+n)%5],.9),id,i);out.push(i<fB?it:NEAR(it))}}
  if(rk>=2){const p=pick();if(p)out.push({d:DEP(p[0],p[1]),svg:box(p[0],p[1],12,12,ZD,9+rk*3,W,{win:{c:mix(ACC[id],.6),h:3,z:[3],n:5}})})}
  return out}
 /* the edge of a district: scaffolding where the next building goes, a sign on an empty lot */
@@ -1064,15 +1071,15 @@ function carSprite(type,col,du,dv){
  r+=parts.map(p=>p.svg).join("");
  r+=(type==="bus"?wheel(-8)+wheel(8)+lamps(12,3,3.4):type==="truck"?wheel(-6.5)+wheel(7)+lamps(10.5,2.6,3.4):wheel(-4.4)+wheel(4.4)+lamps(7,2.7,3.6));
  return r}
-function carsSvg(){let s="";const TYPES=["car","bus","truck"];for(const id in LAY.D){const n=COUNT(id),k=1+(n>=3)+(n>=6);const [a,b,c,d]=ringOf(LAY.D[id]);
-  const P=[[a,b],[c,b],[c,d],[a,d],[a,b]].map(([u,v])=>ISO(u,v,ZC));const path="M"+P.map(q=>q.join(" ")).join(" L");const len=2*((c-a)+(d-b));
-  const fr=[c-a,d-b,c-a,d-b].map(x=>x/len),kt=[0,fr[0],fr[0]+fr[1],fr[0]+fr[1]+fr[2]].map(x=>f1(x*1000)/1000).join(";");
-  const dirs=[[1,0],[0,1],[-1,0],[0,-1]],A=ACC[id],dur=len/9;
+function carsSvg(){let s="";const TYPES=["car","bus","truck"],small=typeof innerWidth!=="undefined"&&innerWidth<=760;for(const id in LAY.D){const n=COUNT(id),k=small?1:1+(n>=3)+(n>=6);const R4=ringOf(LAY.D[id]);
+  const [a,b,c,d]=R4,len=2*((c-a)+(d-b));const dirs=[[1,0],[0,1],[-1,0],[0,-1]],A=ACC[id];
   for(let i=0;i<k;i++){const type=TYPES[(i+Math.floor(h01("car"+id,i,1)*3))%3];const col=i%2?mix(A,.18):A;
    /* the overview shows one car only in districts that have become a town; the rest appear when zoomed in */
    const far=!(i===0&&n>=3);let g="";
-   dirs.forEach(([du,dv],j)=>{g+=`<g opacity="${j?0:1}">${carSprite(type,col,du,dv)}<animate attributeName="opacity" calcMode="discrete" values="${dirs.map((_,m)=>m===j?1:0).join(";")}" keyTimes="${kt}" dur="${f1(dur)}s" begin="-${f1(i*dur/k+h01("cb"+id,i,2)*dur*.2)}s" repeatCount="indefinite"/></g>`});
-   s+=`<g${far?' class="nd"':""}>${g}<animateMotion dur="${f1(dur)}s" begin="-${f1(i*dur/k+h01("cb"+id,i,2)*dur*.2)}s" repeatCount="indefinite" path="${path}"/></g>`}}
+   /* four facing sprites; the page's motion loop moves the car a little every frame and blends the sprites through each rounded corner */
+   dirs.forEach(([du,dv],j)=>{g+=`<g class="cs" opacity="${j?0:1}">${carSprite(type,col,du,dv)}</g>`});
+   const [x0,y0]=ISO(a+12,b,ZC);
+   s+=`<g class="car${far?" nd":""}" data-r="${R4.map(f1).join(",")}" data-p="${f1((i/k+h01("cb"+id,i,2)*.2)%1)}" data-s="${f1(8+h01("cs"+id,i,3)*2.5)}" transform="translate(${f1(x0)} ${f1(y0)})">${g}</g>`}}
  return s}
 function scene(opt={}){const sel=opt.sel||null;layout();let s=floorSvg()+continentSvg();const ids=Object.keys(LAY.D).sort((a,b)=>DEP(LAY.D[a].u0+LAY.D[a].W/2,LAY.D[a].v0+LAY.D[a].D/2)-DEP(LAY.D[b].u0+LAY.D[b].W/2,LAY.D[b].v0+LAY.D[b].D/2));
  for(const id of ids)s+=districtSvg(id);
@@ -1153,13 +1160,13 @@ function camFor(){if(SEL)return fitStage(termBox(SEL));const m=SLIDES[IDX];retur
 function zoomedIn(){return !!CAM&&CAM[2]<fitStage(worldBox(),phone()?.96:.86)[2]*.62}
 function farView(){return !area()&&!SEL&&!zoomedIn()}
 function setCam(c){CAM=c;svg.setAttribute("viewBox",c.map(f1).join(" "));svg.classList.toggle("far",farView());drawLabels()}
-function animTo(target,ms=900){cancelAnimationFrame(raf);const from=CAM||target,t0=performance.now();const ar=Wpx()/Hpx();
- const step=now=>{const t=Math.min(1,(now-t0)/ms),e=t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+function animTo(target,ms=1150){cancelAnimationFrame(raf);const from=CAM||target,t0=performance.now();const ar=Wpx()/Hpx();
+ const step=now=>{const t=Math.min(1,(now-t0)/ms),e=t*t*t*(t*(t*6-15)+10);
   const w=Math.exp(Math.log(from[2])+(Math.log(target[2])-Math.log(from[2]))*e),h=w/ar;
   const cx=from[0]+from[2]/2+(target[0]+target[2]/2-from[0]-from[2]/2)*e,cy=from[1]+from[3]/2+(target[1]+target[3]/2-from[1]-from[3]/2)*e;
   setCam([cx-w/2,cy-h/2,w,h]);if(t<1)raf=requestAnimationFrame(step)};raf=requestAnimationFrame(step)}
 function area(){const m=SLIDES[IDX];return m==="over"?null:m}
-function drawWorld(){SCN=scene({sel:SEL});$("world").innerHTML=SCN.svg;$("hits").innerHTML=hitSvg()}
+function drawWorld(){SCN=scene({sel:SEL});$("world").innerHTML=SCN.svg;$("hits").innerHTML=hitSvg();initCars()}
 function drawLabels(){if(!SCN||!CAM)return;const k=CAM[2]/Wpx(),SL=stageL();
  const block=SL?[[CAM[0],CAM[1],CAM[0]+Wpx()*SL*k,CAM[1]+CAM[3]],[CAM[0]+CAM[2]*.5-260*k,CAM[1]+CAM[3]-64*k,CAM[0]+CAM[2]*.5+260*k,CAM[1]+CAM[3]]]:[[CAM[0],CAM[1]+CAM[3]-60*k,CAM[0]+CAM[2],CAM[1]+CAM[3]],[CAM[0]+CAM[2]-200*k,CAM[1],CAM[0]+CAM[2],CAM[1]+46*k]];
  $("lbls").innerHTML=labels(CAM,Wpx(),{sel:SEL,area:area(),tops:SCN.tops,tower:SCN.tower,block,far:farView()}).map(labelSvg).join("")}
@@ -1254,6 +1261,32 @@ addEventListener("resize",fitSoon);addEventListener("orientationchange",fitSoon)
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)fitSoon()});
 if(window.visualViewport)visualViewport.addEventListener("resize",fitSoon);
 fitScreen();
+
+/* cars: each one drives round its district's ring street with rounded corners, moved a little every frame */
+var CARS=[],carRaf=0,carLast=0,carT=0;
+function carPath(a,b,c,d){const r=Math.max(4,Math.min(13,(c-a)/3,(d-b)/3)),W=c-a-2*r,D=d-b-2*r,q=Math.PI*r/2;
+ /* straight, corner, straight, corner ... : [length, kind, data] */
+ const S=[[W,0,[a+r,b,1,0]],[q,1,[c-r,b+r,-90]],[D,0,[c,b+r,0,1]],[q,1,[c-r,d-r,0]],[W,0,[c-r,d,-1,0]],[q,1,[a+r,d-r,90]],[D,0,[a,d-r,0,-1]],[q,1,[a+r,b+r,180]]];
+ return {S,len:S.reduce((t,x)=>t+x[0],0),r}}
+function carAt(P,s){s=((s%P.len)+P.len)%P.len;for(const [L,k,x] of P.S){if(s<=L){
+  if(!k)return [x[0]+x[2]*s,x[1]+x[3]*s,Math.atan2(x[3],x[2])];const ang=(x[2]+s/L*90)*Math.PI/180;
+  return [x[0]+P.r*Math.cos(ang),x[1]+P.r*Math.sin(ang),ang+Math.PI/2]}s-=L}return [P.S[0][2][0],P.S[0][2][1],0]}
+function initCars(){CARS=[...document.querySelectorAll("#world .car")].map(el=>{const [a,b,c,d]=el.dataset.r.split(",").map(Number),P=carPath(a,b,c,d);
+  return {el,sp:[...el.children].filter(n=>n.classList&&n.classList.contains("cs")),P,off:+el.dataset.p*P.len,v:+el.dataset.s,last:-1}});
+ drawCars(carT,true);if(!carRaf)carRaf=requestAnimationFrame(carTick)}
+function sm(t){return t<=0?0:t>=1?1:t*t*(3-2*t)}
+function drawCars(t,force){const far=svg.classList.contains("far");
+ for(const c of CARS){if(!force&&far&&c.el.classList.contains("nd"))continue;
+  const [u,v,h]=carAt(c.P,c.off+t*c.v),[x,y]=ISO(u,v,ZC);c.el.setAttribute("transform",`translate(${x.toFixed(1)} ${y.toFixed(1)})`);
+  /* heading in quarter turns: 0 = +u, 1 = +v, 2 = -u, 3 = -v; the next sprite fades in on top through the middle of the turn */
+  let q=(h/(Math.PI/2))%4;if(q<0)q+=4;const j=Math.floor(q)%4,f=sm((q-Math.floor(q)-.28)/.44),op=[0,0,0,0];
+  if(j<3){op[j]=1;op[j+1]=f}else{op[0]=1;op[3]=1-f}
+  const key=op.map(o=>o.toFixed(2)).join();if(key!==c.last){c.last=key;c.sp.forEach((g,i)=>g.setAttribute("opacity",op[i].toFixed(2)))}}}
+function carTick(now){carRaf=requestAnimationFrame(carTick);
+ const dt=Math.min(.1,(now-(carLast||now))/1000);
+ /* phones step about 30 times a second; a paused town or reduced motion stops the cars */
+ if(phone()&&now-carLast<30)return;carLast=now;if(document.body.classList.contains("still")||document.hidden)return;
+ carT+=dt;drawCars(carT,false)}
 }
 </script><script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
 </body></html>
