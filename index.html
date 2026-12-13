@@ -245,7 +245,13 @@ const T=[
   log:[["2026-12-12","舞浜（夜）","聞いた"]],c:["ナレッジグラフ","RDF","Palantir Foundry","データモデリング","スキーマ"]},
  {id:"markdown",n:"Markdown",y:"マークダウン",a:"dodai",
   d:"見出しは #、箇条書きは - のように、記号を少し足すだけで文章の構造を表せる書き方です。名前は「マークアップ（markup）」をもじったもので、markupとの対比という見方は合っています。HTMLのようにタグで囲む重い書き方に対して、読みやすいまま軽く書けるものとして2004年に作られました。AIへの指示書（CLAUDE.md）や仕様書、スキルの多くもMarkdownで書かれています。",
-  log:[["2026-12-13","舞浜（朝）","markupとの対比でmarkdownと呼ぶのか気になった"]],c:["HTML","マークアップ言語","CLAUDE.md","YAML"]}
+  log:[["2026-12-13","舞浜（朝）","markupとの対比でmarkdownと呼ぶのか気になった"]],c:["HTML","マークアップ言語","CLAUDE.md","YAML"]},
+ {id:"cicd",n:"CI/CD",y:"継続的インテグレーション／継続的デリバリー",a:"unyo",
+  d:"コードを変えるたびに、テストや確認を自動で走らせ（CI）、問題がなければそのまま本番まで届ける（CD）仕組みです。GitHubならGitHub Actionsで組むのが一般的です。人の手順を減らし、壊れたものが出ていくのを防ぎます。",
+  log:[["2026-12-13","Gotownづくり（このチャット）","Webアプリを直すときの話で聞いた"]],c:["GitHub Actions","デプロイ","パイプライン","ビルド"]},
+ {id:"linter",n:"リンター",y:"linter",a:"kensho",g:"test",
+  d:"コードを動かさずに読んで、書き間違いや決まりに合わない書き方を自動で指摘する道具です。ESLint（JavaScript）やRuff（Python）が代表例です。CI/CDの中で毎回走らせることが多いです。",
+  log:[["2026-12-13","Gotownづくり（このチャット）","Webアプリを直すときの話で聞いた"]],c:["ESLint","Ruff","フォーマッター","静的解析"]}
 ];
 
 /* relations: [from, to, kind, note]  read as "from は to の 〜" */
@@ -269,7 +275,9 @@ const R=[
  ["planmode","sdd","near","書く前に計画する点で近い"],
  ["pstack","advrev","near","複数モデルのレビューを含む"],
  ["markdown","sdd","pre","仕様書はMarkdownで書く"],
- ["markdown","pstack","pre","スキルはMarkdownファイルで書く"]
+ ["markdown","pstack","pre","スキルはMarkdownファイルで書く"],
+ ["linter","cicd","part","CI/CDの中で毎回走らせる"],
+ ["tdd","cicd","near","テストをCI/CDで自動で回す"]
 ];
 const S = [
 {n:"開発の基本",h:215,sum:"ターミナル、Git、Python、テスト。どの現場でも最初に使う道具をそろえます。",
