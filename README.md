@@ -1,11 +1,11 @@
-# Gotown (Web app for the home screen)
+# GOtown (Web app for the home screen)
 
 Files to put at the top of a GitHub Pages site. Nothing here has been uploaded yet.
 
-- index.html: the Gotown page (same as the claude.ai version, without the claude.ai sync)
+- index.html: the GOtown page (same as the claude.ai version, without the claude.ai sync)
 - manifest.webmanifest: name, colours, icons, full-screen (standalone) display
 - sw.js: keeps a copy on the phone so it opens offline
-- apple-touch-icon.png (180), icon-192.png, icon-512.png, favicon-64.png: the Gotown icon
+- apple-touch-icon.png (180), icon-192.png, icon-512.png, favicon-64.png: the GOtown icon
 
 Install: open the Pages URL in Safari on iPhone or iPad, Share > ホーム画面に追加.
 
