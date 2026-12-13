@@ -913,8 +913,8 @@ function roadsSvg(sel){const cross=R.filter(([a,b])=>TN[a]&&TN[b]&&TN[a].a!==TN[
   const pts=p.map(([u,v],j)=>{const end=j===0||j===p.length-1;return pt(u+(end?0:off),v+(end?0:off),ZC+1)}).join(" ");
   /* a main avenue: grey asphalt with a white centre line; the selected term's avenues get a warm edge */
   if(on)s+=`<polyline points="${pts}" fill="none" stroke="#ff8a3d" stroke-width="15" stroke-linejoin="round" stroke-linecap="round" opacity=".45"/>`;
-  s+=`<polyline points="${pts}" fill="none" stroke="#6f7884" stroke-width="${on?11.5:10}" stroke-linejoin="round" stroke-linecap="round"/>`+
-   `<polyline points="${pts}" fill="none" stroke="#9aa3ae" stroke-width="${on?9:7.6}" stroke-linejoin="round" stroke-linecap="round"/>`+
+  s+=`<polyline points="${pts}" fill="none" stroke="#c9c4bb" stroke-width="${on?12.5:11}" stroke-linejoin="round" stroke-linecap="round"/>`+
+   `<polyline points="${pts}" fill="none" stroke="#6b7480" stroke-width="${on?10:8.6}" stroke-linejoin="round" stroke-linecap="round"/>`+
    `<polyline points="${pts}" fill="none" stroke="#ffffff" stroke-width="1.3" stroke-dasharray="5 5" stroke-linejoin="round" opacity="${sel&&!on?.6:.95}"/>`});
  return s}
 /* ---------- drawing ---------- */
@@ -926,13 +926,12 @@ const GR={t:"#a8d98b",l:"#d6ad78",r:"#b8874f"},GRL="#bfe5a3";
 /* the harbour: belt cells beside the customer district's outer side turn into water */
 function harbour(){const L=LAY,H=L.H,g=L.D.genba;if(!g)return new Set();const out=new Set();
  for(const k of L.land){const [i,j]=k.split(",").map(Number);const cu=(i+.5)*TS,cv=(j+.5)*TS;if(cu<H.u0-4&&cv>g.v0+g.D*.2&&cv<g.v0+g.D*.95)out.add(k)}return out}
-function streetQuads(){let d="",t="";const w=ST*.78;for(const sg of streetSegs()){const [a,b,c,e]=sg;let q;
-  if(Math.abs(b-e)<.1){const u0=Math.min(a,c)-w/2,u1=Math.max(a,c)+w/2;q=[[u0,b-w/2],[u1,b-w/2],[u1,b+w/2],[u0,b+w/2]];
-   for(let u=u0+10;u<u1-4;u+=14)t+=`M${pt(u,b-w/2+2,ZC)}L${pt(u,b+w/2-2,ZC)}`}
-  else{const v0=Math.min(b,e)-w/2,v1=Math.max(b,e)+w/2;q=[[a-w/2,v0],[a+w/2,v0],[a+w/2,v1],[a-w/2,v1]];
-   for(let v=v0+10;v<v1-4;v+=14)t+=`M${pt(a-w/2+2,v,ZC)}L${pt(a+w/2-2,v,ZC)}`}
-  d+=`M${q.map(p=>pt(p[0],p[1],ZC)).join("L")}Z`}
- return `<path d="${d}" fill="#eadfc6" stroke="#eadfc6" stroke-width="1"/><path d="${t}" fill="none" stroke="#d3c4a3" stroke-width=".8"/>`}
+function streetQuads(){const w=ST*.74,sw=w+8;let side="",curb="",asp="",cl="";
+ const quad=(sg,ww)=>{const [a,b,c,e]=sg;let q;if(Math.abs(b-e)<.1){const u0=Math.min(a,c)-ww/2,u1=Math.max(a,c)+ww/2;q=[[u0,b-ww/2],[u1,b-ww/2],[u1,b+ww/2],[u0,b+ww/2]]}
+  else{const v0=Math.min(b,e)-ww/2,v1=Math.max(b,e)+ww/2;q=[[a-ww/2,v0],[a+ww/2,v0],[a+ww/2,v1],[a-ww/2,v1]]}return `M${q.map(p=>pt(p[0],p[1],ZC)).join("L")}Z`};
+ for(const sg of streetSegs()){side+=quad(sg,sw);curb+=quad(sg,w+1.6);asp+=quad(sg,w);const [a,b,c,e]=sg;cl+=`M${pt(a,b,ZC)}L${pt(c,e,ZC)}`}
+ /* sidewalk, then a pale curb line, then asphalt, then the centre line */
+ return `<path d="${side}" fill="#efe8da" stroke="#d9cfbb" stroke-width="1"/><path d="${curb}" fill="#c9c4bb"/><path d="${asp}" fill="#6b7480"/><path d="${cl}" fill="none" stroke="#ffffff" stroke-width="1.3" stroke-dasharray="6 6" opacity=".9"/>`}
 function continentSvg(){const L=LAY,o=L.coast;let s="";
  /* unexplored islands first, low and grassy */
  for(const is of L.isles){const lo=outline(is);s+=shadowO(lo,-8,8,.14)+prism(lo,-8,13,{t:"#c8e9b0",l:GR.l,r:GR.r})+`<path d="${seams(is,5,4)}" fill="none" stroke="#9fcf86" stroke-width="1" stroke-dasharray="3 3"/>`}
@@ -1041,38 +1040,29 @@ function stubsSvg(){let s="";const H=LAY.H;
 /* little toy cars driving round the streets: small car, bus and delivery truck in the district colour.
    Each car is drawn four times, once per street direction, and only the one for the current street shows. */
 function carSprite(type,col,du,dv){
- const o=ISO(0,0,0),f=ISO(du,dv,0),q=ISO(-dv,du,0);const F=[f[0]-o[0],f[1]-o[1]],S=[q[0]-o[0],q[1]-o[1]];
- const P=(x,y,z)=>f1(x*F[0]+y*S[0])+","+f1(x*F[1]+y*S[1]-z);
- const shade=(nx,ny,c)=>{const sx=nx*F[0]+ny*S[0];return sx>0?mix(c,-.24):mix(c,-.08)};
- const vis=(nx,ny)=>nx*F[1]+ny*S[1]>0;
- const SW=` stroke="${NV}" stroke-width=".9" stroke-linejoin="round"`;
- /* a box from x0..x1 (forward), y0..y1 (side), z0..z1; c = body colour; win = optional window colour per face */
- const bx=(x0,x1,y0,y1,z0,z1,c,top,opt={})=>{let r="";
-  const faces=[[1,0,[[x1,y0],[x1,y1]]],[-1,0,[[x0,y1],[x0,y0]]],[0,1,[[x1,y1],[x0,y1]]],[0,-1,[[x0,y0],[x1,y0]]]];
-  for(const [nx,ny,[[ax,ay],[bx2,by]]] of faces){if(!vis(nx,ny))continue;
-   r+=`<polygon points="${P(ax,ay,z0)} ${P(bx2,by,z0)} ${P(bx2,by,z1)} ${P(ax,ay,z1)}" fill="${shade(nx,ny,c)}"${SW}/>`;
-   const w=opt.win&&opt.win(nx,ny);if(w){for(const [t0,t1,h0,h1] of w){const L=(t)=>[ax+(bx2-ax)*t,ay+(by-ay)*t];const [p0x,p0y]=L(t0),[p1x,p1y]=L(t1);
-     r+=`<polygon points="${P(p0x,p0y,h0)} ${P(p1x,p1y,h0)} ${P(p1x,p1y,h1)} ${P(p0x,p0y,h1)}" fill="${nx>0?"#e8f6ff":"#bfe6ff"}" stroke="${NV}" stroke-width=".6" stroke-linejoin="round"/>`}}}
-  r+=`<polygon points="${P(x0,y0,z1)} ${P(x1,y0,z1)} ${P(x1,y1,z1)} ${P(x0,y1,z1)}" fill="${top||mix(c,.14)}"${SW}/>`;return r};
- const wheel=(x,y)=>{const c=P(x,y,2.2).split(",");return `<ellipse cx="${c[0]}" cy="${c[1]}" rx="2.3" ry="2.1" fill="#2a2f45"/><circle cx="${c[0]}" cy="${c[1]}" r=".9" fill="#c9d2e3"/>`};
- const L=type==="bus"?24:type==="truck"?21:14,W=type==="car"?8:9;
- const sh=[[-L/2-1.5,-W/2-1.5],[L/2+1.5,-W/2-1.5],[L/2+1.5,W/2+1.5],[-L/2-1.5,W/2+1.5]].map(([x,y])=>P(x,y,0)).join(" ");
- let r=`<polygon points="${sh}" fill="${NV}" opacity=".16" stroke="${NV}" stroke-opacity=".16" stroke-width="3" stroke-linejoin="round"/>`;
- const sideY=vis(0,1)?W/2:-W/2;const wheels=xs=>xs.map(x=>wheel(x,sideY)).join("");
- const lightF=vis(1,0);
- const lamps=(x,y,z)=>lightF?[-y,y].map(yy=>{const c=P(x,yy,z).split(",");return `<circle cx="${c[0]}" cy="${c[1]}" r="1.05" fill="#ffd84d" stroke="${NV}" stroke-width=".5"/>`}).join(""):"";
- if(type==="car"){
-  r+=bx(-7,7,-4,4,1.6,5.4,col)+wheels([-4.4,4.4])+lamps(7,2.7,3.6);
-  r+=bx(-4.2,2.6,-3.3,3.3,5.4,9,col,mix(col,.22),{win:(nx,ny)=>nx?[[.14,.86,6,8.3]]:[[.08,.46,6,8.3],[.54,.92,6,8.3]]});
- }else if(type==="bus"){
-  r+=bx(-12,12,-4.5,4.5,1.6,11.5,col,"#fbfbf8",{win:(nx,ny)=>nx?(nx>0?[[.12,.88,6.5,10]]:[]):[[.04,.22,6.5,10],[.26,.44,6.5,10],[.48,.66,6.5,10],[.7,.88,6.5,10]]})+wheels([-8,8])+lamps(12,3,3.4);
-  const st=[[-12,sideY,4.2],[12,sideY,4.2]].map(([x,y,z])=>P(x,y,z));r+=`<polyline points="${st.join(" ")}" stroke="#ffffff" stroke-width="1.4" opacity=".85" fill="none"/>`;
- }else{
-  /* delivery truck: cream cargo box at the back, cab in the district colour at the front */
-  const parts=[()=>bx(-10.5,3,-4.5,4.5,1.6,11.5,"#f7efe0","#fffaf0"),()=>bx(3.6,10.5,-4,4,1.6,8.4,col,mix(col,.18),{win:(nx,ny)=>nx>0?[[.12,.88,4.8,7.6]]:nx?[]:[[.5,.9,4.8,7.6]]})];
-  r+=(lightF?parts[0]()+parts[1]():parts[1]()+parts[0]())+wheels([-6.5,7])+lamps(10.5,2.6,3.4);
-  const sy=sideY;r+=`<polygon points="${P(-9.5,sy,6.2)} ${P(2,sy,6.2)} ${P(2,sy,7.6)} ${P(-9.5,sy,7.6)}" fill="${col}" opacity=".9"/>`;
- }
+ /* local x = forward, y = to the side; turned into world offsets so the shared prism() draws rounded, shaded bodies */
+ const W2=(x,y)=>[x*du-y*dv,x*dv+y*du],RR=(x0,y0,w,d,r)=>rrect(x0,y0,w,d,r,3).map(([x,y])=>W2(x,y));
+ const seen=(nu,nv)=>(nu*RC-nv*RS)+(nu*RS+nv*RC)>0;const fr=seen(du,dv),sd=seen(-dv,du)?1:-1;
+ const C=c=>({t:mix(c,.2),l:mix(c,-.04),r:mix(c,-.26)}),GL={t:mix(col,.26),l:"#dff3ff",r:"#a9d8f3"};
+ const P=(x,y,z)=>{const [u,v]=W2(x,y);return ISO(u,v,z)};
+ const wheel=(x)=>{const [cx,cy]=P(x,sd*(type==="car"?4:4.5),2.3);return `<ellipse cx="${cx}" cy="${cy}" rx="2.4" ry="2.2" fill="#2a2f45"/><circle cx="${cx}" cy="${cy}" r=".95" fill="#c9d2e3"/>`};
+ const lamps=(x,y,z)=>fr?[-y,y].map(yy=>{const [cx,cy]=P(x,yy,z);return `<circle cx="${cx}" cy="${cy}" r="1.05" fill="#ffd84d" stroke="${NV}" stroke-width=".5"/>`}).join(""):"";
+ const L=type==="bus"?24:type==="truck"?21:14,Wd=type==="car"?8:9;
+ const sh=RR(-L/2-1.2,-Wd/2-1.2,L+2.4,Wd+2.4,4).map(([u,v])=>ISO(u,v,0).join(",")).join(" ");
+ let r=`<polygon points="${sh}" fill="${NV}" opacity=".17"/>`;
+ const parts=[];const hull=ps=>{ps=ps.slice().sort((p,q)=>p[0]-q[0]||p[1]-q[1]);const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);const lo=[],up=[];
+  for(const p of ps){while(lo.length>1&&cr(lo[lo.length-2],lo[lo.length-1],p)<=0)lo.pop();lo.push(p)}for(const p of ps.reverse()){while(up.length>1&&cr(up[up.length-2],up[up.length-1],p)<=0)up.pop();up.push(p)}return lo.slice(0,-1).concat(up.slice(0,-1))};
+ /* smooth rounded sides: faces drawn without seams, then one outline round the whole silhouette and the top */
+ const add=(x0,y0,w,d,rad,z,h,c,opt={})=>{const o=RR(x0,y0,w,d,rad);const sc=[];for(const [u,v] of o){sc.push(ISO(u,v,z).map(Number),ISO(u,v,z+h).map(Number))}
+  const sil=hull(sc).map(p=>p.join(",")).join(" "),top=o.map(([u,v])=>ISO(u,v,z+h).join(",")).join(" ");
+  parts.push({d:DEP(...W2(x0+w/2,y0+d/2)),z,svg:prism(o,z,h,c,{...opt,noOl:true})+`<polygon points="${sil}" fill="none" stroke="${NV}" stroke-width=".95" stroke-linejoin="round"/><polygon points="${top}" fill="none" stroke="${NV}" stroke-width=".8" stroke-linejoin="round"/>`})};
+ if(type==="car"){add(-7,-4,14,8,3.4,1.6,3.8,C(col));add(-4.2,-3.3,6.8,6.6,2.6,5.4,3.6,GL)}
+ else if(type==="bus"){add(-12,-4.5,24,9,3.6,1.6,10,{t:"#fbfbf8",l:mix(col,-.04),r:mix(col,-.26)},{win:{z:[4.6],h:3.6,c:"#dff3ff",n:5}})}
+ else{add(-10.5,-4.5,13.5,9,2.4,1.6,10,{t:"#fffaf0",l:"#f7efe0",r:"#dccfb8"});add(3.6,-4,6.9,8,2.8,1.6,6.8,C(col),{win:{z:[3.6],h:2.6,c:"#dff3ff"}})}
+ parts.sort((a,b)=>a.z-b.z||a.d-b.d);
+ /* body parts on the ground are ordered back to front; a cabin sits on top so it always comes last */
+ r+=parts.map(p=>p.svg).join("");
+ r+=(type==="bus"?wheel(-8)+wheel(8)+lamps(12,3,3.4):type==="truck"?wheel(-6.5)+wheel(7)+lamps(10.5,2.6,3.4):wheel(-4.4)+wheel(4.4)+lamps(7,2.7,3.6));
  return r}
 function carsSvg(){let s="";const TYPES=["car","bus","truck"];for(const id in LAY.D){const n=COUNT(id),k=1+(n>=3)+(n>=6);const [a,b,c,d]=ringOf(LAY.D[id]);
   const P=[[a,b],[c,b],[c,d],[a,d],[a,b]].map(([u,v])=>ISO(u,v,ZC));const path="M"+P.map(q=>q.join(" ")).join(" L");const len=2*((c-a)+(d-b));
