@@ -1,7 +1,7 @@
 {
   "name": "Gotown",
   "short_name": "Gotown",
-  "description": "聞いたIT用語で町が育つ地図",
+  "description": "聞いたIT用語で育つ町",
   "lang": "ja",
   "start_url": "./",
   "scope": "./",
