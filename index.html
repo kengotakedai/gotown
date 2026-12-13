@@ -1021,10 +1021,51 @@ function stubsSvg(){let s="";const H=LAY.H;
     const P=[ISO(p0[0],p0[1],ZC+1),ISO(p1[0],p1[1],ZC+1)];
     s+=line(P[0],P[1],` stroke="#d9bd8a" stroke-width="9" opacity="${f1(op)}" stroke-linecap="round"`)+line(P[0],P[1],` stroke="#f0e0bd" stroke-width="2" stroke-dasharray="3 5" opacity="${f1(op)}"`)}})}));
  return s}
-/* little cars driving round the streets of a town or a city */
-function carsSvg(){let s="";for(const id in LAY.D){const n=COUNT(id),k=1+(n>=3)+(n>=6);const [a,b,c,d]=ringOf(LAY.D[id]);
+/* little toy cars driving round the streets: small car, bus and delivery truck in the district colour.
+   Each car is drawn four times, once per street direction, and only the one for the current street shows. */
+function carSprite(type,col,du,dv){
+ const o=ISO(0,0,0),f=ISO(du,dv,0),q=ISO(-dv,du,0);const F=[f[0]-o[0],f[1]-o[1]],S=[q[0]-o[0],q[1]-o[1]];
+ const P=(x,y,z)=>f1(x*F[0]+y*S[0])+","+f1(x*F[1]+y*S[1]-z);
+ const shade=(nx,ny,c)=>{const sx=nx*F[0]+ny*S[0];return sx>0?mix(c,-.24):mix(c,-.08)};
+ const vis=(nx,ny)=>nx*F[1]+ny*S[1]>0;
+ const SW=` stroke="${NV}" stroke-width=".9" stroke-linejoin="round"`;
+ /* a box from x0..x1 (forward), y0..y1 (side), z0..z1; c = body colour; win = optional window colour per face */
+ const bx=(x0,x1,y0,y1,z0,z1,c,top,opt={})=>{let r="";
+  const faces=[[1,0,[[x1,y0],[x1,y1]]],[-1,0,[[x0,y1],[x0,y0]]],[0,1,[[x1,y1],[x0,y1]]],[0,-1,[[x0,y0],[x1,y0]]]];
+  for(const [nx,ny,[[ax,ay],[bx2,by]]] of faces){if(!vis(nx,ny))continue;
+   r+=`<polygon points="${P(ax,ay,z0)} ${P(bx2,by,z0)} ${P(bx2,by,z1)} ${P(ax,ay,z1)}" fill="${shade(nx,ny,c)}"${SW}/>`;
+   const w=opt.win&&opt.win(nx,ny);if(w){for(const [t0,t1,h0,h1] of w){const L=(t)=>[ax+(bx2-ax)*t,ay+(by-ay)*t];const [p0x,p0y]=L(t0),[p1x,p1y]=L(t1);
+     r+=`<polygon points="${P(p0x,p0y,h0)} ${P(p1x,p1y,h0)} ${P(p1x,p1y,h1)} ${P(p0x,p0y,h1)}" fill="${nx>0?"#e8f6ff":"#bfe6ff"}" stroke="${NV}" stroke-width=".6" stroke-linejoin="round"/>`}}}
+  r+=`<polygon points="${P(x0,y0,z1)} ${P(x1,y0,z1)} ${P(x1,y1,z1)} ${P(x0,y1,z1)}" fill="${top||mix(c,.14)}"${SW}/>`;return r};
+ const wheel=(x,y)=>{const c=P(x,y,2.2).split(",");return `<ellipse cx="${c[0]}" cy="${c[1]}" rx="2.3" ry="2.1" fill="#2a2f45"/><circle cx="${c[0]}" cy="${c[1]}" r=".9" fill="#c9d2e3"/>`};
+ const L=type==="bus"?24:type==="truck"?21:14,W=type==="car"?8:9;
+ const sh=[[-L/2-1.5,-W/2-1.5],[L/2+1.5,-W/2-1.5],[L/2+1.5,W/2+1.5],[-L/2-1.5,W/2+1.5]].map(([x,y])=>P(x,y,0)).join(" ");
+ let r=`<polygon points="${sh}" fill="${NV}" opacity=".16" stroke="${NV}" stroke-opacity=".16" stroke-width="3" stroke-linejoin="round"/>`;
+ const sideY=vis(0,1)?W/2:-W/2;const wheels=xs=>xs.map(x=>wheel(x,sideY)).join("");
+ const lightF=vis(1,0);
+ const lamps=(x,y,z)=>lightF?[-y,y].map(yy=>{const c=P(x,yy,z).split(",");return `<circle cx="${c[0]}" cy="${c[1]}" r="1.05" fill="#ffd84d" stroke="${NV}" stroke-width=".5"/>`}).join(""):"";
+ if(type==="car"){
+  r+=bx(-7,7,-4,4,1.6,5.4,col)+wheels([-4.4,4.4])+lamps(7,2.7,3.6);
+  r+=bx(-4.2,2.6,-3.3,3.3,5.4,9,col,mix(col,.22),{win:(nx,ny)=>nx?[[.14,.86,6,8.3]]:[[.08,.46,6,8.3],[.54,.92,6,8.3]]});
+ }else if(type==="bus"){
+  r+=bx(-12,12,-4.5,4.5,1.6,11.5,col,"#fbfbf8",{win:(nx,ny)=>nx?(nx>0?[[.12,.88,6.5,10]]:[]):[[.04,.22,6.5,10],[.26,.44,6.5,10],[.48,.66,6.5,10],[.7,.88,6.5,10]]})+wheels([-8,8])+lamps(12,3,3.4);
+  const st=[[-12,sideY,4.2],[12,sideY,4.2]].map(([x,y,z])=>P(x,y,z));r+=`<polyline points="${st.join(" ")}" stroke="#ffffff" stroke-width="1.4" opacity=".85" fill="none"/>`;
+ }else{
+  /* delivery truck: cream cargo box at the back, cab in the district colour at the front */
+  const parts=[()=>bx(-10.5,3,-4.5,4.5,1.6,11.5,"#f7efe0","#fffaf0"),()=>bx(3.6,10.5,-4,4,1.6,8.4,col,mix(col,.18),{win:(nx,ny)=>nx>0?[[.12,.88,4.8,7.6]]:nx?[]:[[.5,.9,4.8,7.6]]})];
+  r+=(lightF?parts[0]()+parts[1]():parts[1]()+parts[0]())+wheels([-6.5,7])+lamps(10.5,2.6,3.4);
+  const sy=sideY;r+=`<polygon points="${P(-9.5,sy,6.2)} ${P(2,sy,6.2)} ${P(2,sy,7.6)} ${P(-9.5,sy,7.6)}" fill="${col}" opacity=".9"/>`;
+ }
+ return r}
+function carsSvg(){let s="";const TYPES=["car","bus","truck"];for(const id in LAY.D){const n=COUNT(id),k=1+(n>=3)+(n>=6);const [a,b,c,d]=ringOf(LAY.D[id]);
   const P=[[a,b],[c,b],[c,d],[a,d],[a,b]].map(([u,v])=>ISO(u,v,ZC));const path="M"+P.map(q=>q.join(" ")).join(" L");const len=2*((c-a)+(d-b));
-  for(let i=0;i<k;i++){const col=["#ff5f6d","#2f6bff","#f59e0b"][i%3];s+=`<g${i?' class="nd"':""}><rect x="-6" y="-4.5" width="12" height="7" rx="2.5" fill="${col}" stroke="${NV}" stroke-width="1"/><rect x="-2.5" y="-7" width="6" height="3.5" rx="1.2" fill="#bfe6ff" stroke="${NV}" stroke-width=".8"/><animateMotion dur="${f1(len/22)}s" begin="-${f1(i*len/22/k)}s" repeatCount="indefinite" path="${path}"/></g>`}}
+  const fr=[c-a,d-b,c-a,d-b].map(x=>x/len),kt=[0,fr[0],fr[0]+fr[1],fr[0]+fr[1]+fr[2]].map(x=>f1(x*1000)/1000).join(";");
+  const dirs=[[1,0],[0,1],[-1,0],[0,-1]],A=ACC[id],dur=len/9;
+  for(let i=0;i<k;i++){const type=TYPES[(i+Math.floor(h01("car"+id,i,1)*3))%3];const col=i%2?mix(A,.18):A;
+   /* the overview shows one car only in districts that have become a town; the rest appear when zoomed in */
+   const far=!(i===0&&n>=3);let g="";
+   dirs.forEach(([du,dv],j)=>{g+=`<g opacity="${j?0:1}">${carSprite(type,col,du,dv)}<animate attributeName="opacity" calcMode="discrete" values="${dirs.map((_,m)=>m===j?1:0).join(";")}" keyTimes="${kt}" dur="${f1(dur)}s" begin="-${f1(i*dur/k+h01("cb"+id,i,2)*dur*.2)}s" repeatCount="indefinite"/></g>`});
+   s+=`<g${far?' class="nd"':""}>${g}<animateMotion dur="${f1(dur)}s" begin="-${f1(i*dur/k+h01("cb"+id,i,2)*dur*.2)}s" repeatCount="indefinite" path="${path}"/></g>`}}
  return s}
 function scene(opt={}){const sel=opt.sel||null;layout();let s=floorSvg()+continentSvg();const ids=Object.keys(LAY.D).sort((a,b)=>DEP(LAY.D[a].u0+LAY.D[a].W/2,LAY.D[a].v0+LAY.D[a].D/2)-DEP(LAY.D[b].u0+LAY.D[b].W/2,LAY.D[b].v0+LAY.D[b].D/2));
  for(const id of ids)s+=districtSvg(id);
